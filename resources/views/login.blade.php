@@ -59,7 +59,7 @@
                 </div>
 
                 <p>
-                    <a href="" class="couleur">
+                    <a href="{{ route('recovery') }}" class="couleur">
                         Mot de passe oublié ?
                     </a>
                 </p>

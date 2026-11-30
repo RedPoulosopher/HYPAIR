@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\FilesRegistre;
+use App\Notifications\NotificationResetPassword;
 
 class User extends Authenticatable
 {
@@ -137,6 +138,8 @@ class User extends Authenticatable
 
 
 
+
+
     public function team(){
         return $this->belongsTo(Team::class, 'team_uid', 'uid');
     }
@@ -145,4 +148,10 @@ class User extends Authenticatable
     {
         return $this->hasMany(points_telethon::class, 'user_uid', 'uid');
     }
+
+
+    public function sendPasswordResetNotification($token): void
+{
+    $this->notify(new NotificationResetPassword($token));
+}
 }

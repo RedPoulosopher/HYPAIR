@@ -55,8 +55,11 @@ Route::get('/home',[UserController::class,'home']);
 
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'loginPage')->name('login');
-    Route::get('/connexion', 'loginPage');
     Route::post('/login', 'login');
+    Route::get('/login/recovery', 'recoveryPage')->name('recovery');
+    Route::post('/login/recovery', 'recovery');
+    Route::get('/reset_password', 'resetPasswordPage')->name('password.reset');
+    Route::post('/reset_password', 'resetPassword');
     Route::get('/register', 'registerPage');
     Route::post('/register', 'register')->name('register');
     Route::get('/deconnexion', 'deconnexion');

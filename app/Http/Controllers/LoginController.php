@@ -93,4 +93,67 @@ class LoginController extends Controller
         return redirect('/telethon/questions');
         //return redirect('/');
     }
+
+
+
+    public function recoveryPage()
+    {
+        $user = Auth::user();
+        return view('recovery', compact('user'));
+    }
+
+    public function recovery(Request $request): RedirectResponse
+    {
+
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $user = User::where("email",$request['email']);
+        if($user){
+            $status = Password::sendResetLink(['email' => $request->email]);
+            return back()->with('success', 'Un email a été envoyé');
+        }else{
+            return back()->withErrors([
+                'email' => "Ce compte n'existe pas",
+            ])->onlyInput('email');
+        }
+    }
+
+    public function resetPasswordPage(Request $request)
+    {
+        // Récupérer le token de réinitialisation depuis l'URL
+        $token = $request->query('token');
+        $email = $request->query('email');
+        // Afficher la vue de réinitialisation du mot de passe en passant le token
+        return view('reset_password', ['token' => $token, 'email' => $email]);
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()
+                ->route('login')
+                ->with('status', 'Mot de passe mis à jour avec succès');
+        }
+
+        return back()->withErrors([
+            'email' => __($status),
+        ]);
+    }
 }

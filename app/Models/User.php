@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\FilesRegistre;
+use App\Notifications\NotificationResetPassword;
 
 class User extends Authenticatable
 {
@@ -132,5 +133,10 @@ class User extends Authenticatable
     }
     public function notificationTokens(){
         return $this->hasMany(NotificationToken::class);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new NotificationResetPassword($token));
     }
 }

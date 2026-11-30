@@ -5,28 +5,28 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge">
 		<title>HypAIR - @yield('titre')</title>
-		
+
 		@include('pwa.meta')
 
 		@vite(['resources/css/default.scss',
 			'resources/css/importants/layout-without-sidebar.scss',
 			'resources/css/components/select-popup.scss',
 			'resources/css/components/pwa-popup.scss'])
-			
+
 		@stack('styles')
 	</head>
-	
+
 	<style>
 		#wrapper {
 			padding-left:inherit;
-			padding-top: 30px 
+			padding-top: 30px
 		}
 	</style>
 
 	<body class="dark-theme">
 		@stack('start-scripts')
 		@include('layouts.theme')
-		
+
 		<div id="wrapper">
 			@yield('content')
 			<footer>

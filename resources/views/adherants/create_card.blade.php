@@ -51,8 +51,8 @@
                         @else
                             @include("components.card_view",["card"=>null])
                         @endif
-                        
-                        
+
+
                         <label class="input_groupe">
                             <p class="titre">* Nom de la carte :</p>
 
@@ -81,7 +81,7 @@
                                 autocomplete="off"
                             >
                         </label>
-                        
+
                         <label class="input_groupe">
                             <p class="titre">* Couleur 1 :</p>
                             <input type="color" class="input" name="couleur1" class="input" required id="couleur1" value="{{$cardModel?->color_1 ?? old('couleur1') ?? $entite->color_1 ?? '#ffffffff'}}">
@@ -101,10 +101,10 @@
                             <p class="titre">* Couleur du texte 2 :</p>
                             <input type="color" class="input" id="couleur_text2" name="couleur_text2" required value="{{$cardModel?->font_color_2 ?? old('couleur_text2') ?? couleur_opposee($entite->color_2) ?? '#000000ff'}}">
                         </label>
-                        
-                        <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="$cardModel?->getLogo?->url() ?? (!isset($cardModel) ? $entite->getLogo?->url() : null)" :displayMode="2"/>
-                        
-                        <x-image_file :nameGrpFile="'Arrière Plan'" :alea="'background'" :urlImg="$cardModel?->getBackground?->url() ?? ''" :displayMode="1"/>
+
+                        <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="isset($cardModel) ? ($cardModel?->getLogo?->url() ?? '') : ($entite?->getLogo?->url() ?? '')" :displayMode="2"/>
+
+                        <x-image_file :nameGrpFile="'Arrière Plan'" :alea="'background'" :urlImg="isset($cardModel) ? ($cardModel?->getBackground?->url() ?? '') : ''" :displayMode="1"/>
 
                         <span>* Les champs marqués d'une astérisque sont obligatoires</span>
                     </div>
@@ -112,7 +112,7 @@
 
                     <button type="submit" class="bouton primaire ombre_petite"
                         style="float:right;"><span>{{ !isset($cardModel) ? 'CRÉER' : 'MODIFIER' }}</span></button>
-                    
+
                 </form>
             </div>
         </section>

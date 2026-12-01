@@ -23,7 +23,7 @@ class ReseauSocialController extends Controller
         if($entite){
             AutorisationGestion::require(Permission::NETWORK_MANAGE,$request['entite_uid']);
             $mes_reseaux_sociaux = $entite->reseauxSociaux;
-            
+
             return view('reseaux_sociaux.index_gestion', [
                 'entite'=> $entite,
                 'mes_reseaux_sociaux'=> $mes_reseaux_sociaux,
@@ -37,7 +37,7 @@ class ReseauSocialController extends Controller
             return view('reseaux_sociaux.index_gestion', [
                 'user'=> $user,
                 'mes_reseaux_sociaux'=> $mes_reseaux_sociaux,
-                'reseaux_sociaux_models'=> $reseaux_sociaux_models  
+                'reseaux_sociaux_models'=> $reseaux_sociaux_models
             ]);
             }
         }
@@ -66,7 +66,7 @@ class ReseauSocialController extends Controller
                 }
                 return back()->with('success');
             }
-            return redirect('/connexion');
+            return redirect('/login');
         }
     }
 }

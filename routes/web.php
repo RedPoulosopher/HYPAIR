@@ -213,7 +213,7 @@ Route::get('/entites', function () {
 Route::get('/entites/{site}', [EntiteController::class, 'index_site'])->where(['site' => 'douai|lille|valenciennes|dunkerque|alençon']); // liste de toutes les entités d'un site de l'école (e.g. Douai)
 
 Route::controller(AuthController::class)->group(function () {
-    Route::get('/connexion', 'connexion')->name("connexion");
+    Route::get('/login', 'connexion')->name("connexion");
     Route::get('/deconnexion', 'deconnexion');
 });
 

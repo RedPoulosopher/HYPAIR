@@ -30,7 +30,7 @@ class UserController extends Controller
             return view('espace_utilisateur.home', ['user'=>$user, 'reseaux_sociaux'=>$reseaux_sociaux, 'entites_admin'=>$entites_admin ,'entites_membre'=>$entites_membre]);
         }
 
-        return redirect('/connexion');
+        return redirect('/login');
     }
   /*public function home() {
     if (Auth::check()) {
@@ -46,7 +46,7 @@ class UserController extends Controller
       foreach ($membres as $membre) {
         $entite = $membre->entite;
         $admin = AutorisationGestion::gestion_entite($entite);
-              
+
 
         if($admin)
           array_push($entites_admin, $entite);
@@ -57,7 +57,7 @@ class UserController extends Controller
       return view('espace_utilisateur.home', ['user'=>$user, 'reseaux_sociaux'=>$reseaux_sociaux, 'entites_admin'=>$entites_admin ,'entites_membre'=>$entites_membre]);
     }
 
-    return redirect('/connexion');
+    return redirect('/login');
   }*/
 
   public function update_campus(Request $request){
@@ -82,7 +82,7 @@ class UserController extends Controller
       $user["chemin_photo_de_profil"] = $user->profilePicture?->url();
       return view('espace_utilisateur.editer_photo_profil', ['user'=>$user]);
     }
-    return redirect('/connexion');
+    return redirect('/login');
   }
 
   public function maj_photo_profil(Request $request) {
@@ -107,14 +107,14 @@ class UserController extends Controller
 
       return redirect('/home');
     }
-    return redirect('/connexion');
+    return redirect('/login');
   }
 
   public function editer_infos_profil() {
     if (Auth::check()) {
       return view('espace_utilisateur.editer_infos_profil', ['user'=>Auth::user()]);
     }
-    return redirect('/connexion');
+    return redirect('/login');
   }
 
   public function maj_infos_profil(Request $request) {
@@ -137,7 +137,7 @@ class UserController extends Controller
 
       return redirect('/home');
     }
-    return redirect('/connexion');
+    return redirect('/login');
   }
 
 

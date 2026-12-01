@@ -33,7 +33,7 @@
                     </a>
                 </li>
             @else
-                <li id="connect-button" class="menu-button"><a href="/connexion">Se connecter</a></li>
+                <li id="connect-button" class="menu-button"><a href="/login">Se connecter</a></li>
             @endif
         </ul>
         <div id="services">

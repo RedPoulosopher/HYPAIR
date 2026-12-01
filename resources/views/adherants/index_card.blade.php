@@ -92,6 +92,17 @@
     box-shadow: 0 0 8px rgba(74, 222, 165, 0.6);
 }
 
+.card-status.inactive{
+    color: #de4a4a;
+    background: rgba(197, 34, 34, 0.12);
+    border: 1px solid rgba(197, 34, 34, 0.15);
+}
+
+.status-dot.inactive {
+    background: #de4a4a;
+    box-shadow: 0 0 8px rgba(222, 74, 74, 0.6);
+}
+
 /* Actions */
 .card-actions {
     padding: 12px 20px 18px;
@@ -159,35 +170,39 @@
 	<section>
 		<h1><span class="icon-security-safe" title="page accessible aux administrateurs"></span> Cartes</h1>
 
-		<a href="{{ route('create_card',[$entite->uid]) }}" class="bouton tertiaire icon-security-safe" id="bouton-creer">Créer une carte</a>
+		<a href="{{ route('create_card',[$entite->uid]) }}" class="bouton tertiaire" id="bouton-creer">Créer une carte</a>
 
         <div class="section-content">
-            <h2>Cartes actuelles :</h2>
-
             @if(isset($cardModels) && count($cardModels) > 0)
-
                 <div class="cards-grid">
-                    @foreach ($cardModels as $cardModel)
+                    @foreach ($cardModels->reverse() as $cardModel)
 
                         <div class="card-item">
 
-                            <a href="{{-- route('list_adherants_card',[$entite->uid,$cardModel->uid]) --}}"
+                            <a href="{{ route('list_users_card',[$entite->uid,$cardModel->uid]) }}"
                             class="card-content-link">
 
                                 <div class="card-preview">
                                     @include("components.card_view_model", [
                                         $cardModel,
-                                        "card_username" => "Nombre de possesseurs : 5"
+                                        "card_username" => "Nombre de possesseurs : " . count($cardModel?->userCards)
                                     ])
                                 </div>
 
                                 <div class="card-info">
-                                    <span class="card-status">
-                                        <span class="status-dot"></span>
-                                        Carte active
-                                    </span>
+                                    @if ($cardModel->active)
+                                        <span class="card-status">
+                                            <span class="status-dot"></span>
+                                            Carte active
+                                        </span>
+                                    @else
+                                        <span class="card-status inactive">
+                                            <span class="status-dot inactive"></span>
+                                            Carte inactive
+                                        </span>
+                                    @endif
 
-                                    <h3>{{ $cardModel->name ?? 'Modèle de carte' }}</h3>
+                                    <h3>{{ $cardModel->title ?? 'Modèle de carte' }}</h3>
 
                                     <p>Consulter les adhérents possédant cette carte.</p>
                                 </div>

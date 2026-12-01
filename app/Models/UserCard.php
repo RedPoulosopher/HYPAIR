@@ -7,13 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class UserCard extends Model
 {
-    //
-    use HasUuids;
-    protected $primaryKey = 'uid';
-    public $incrementing = false;
-    protected $keyType = 'string';
 
-    protected $table = 'user_cards';
+    protected $table = 'member_cards';
     protected $fillable = [
         'card_model_uid',
         'user_uid',

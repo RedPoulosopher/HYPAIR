@@ -116,7 +116,10 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
     Route::post('/adherants/create', [CardController::class,'store_card']);
     Route::get('/adherants/modifier/{card_uid}', [CardController::class,'edit_card'])->name('edit_card');
     Route::post('/adherants/modifier/{card_uid}', [CardController::class,'store_card']);
-    Route::post('/adherants/suppression/', [CardController::class,'delete_card'])->name('delete_card');
+    Route::delete('/adherants/suppression_card/{card_uid}', [CardController::class,'delete_card'])->name('delete_card');
+    Route::get('/adherants/{card_uid}', [CardController::class,'list_adherants'])->name('list_users_card');
+    Route::post('/adherants/{card_uid}', [CardController::class,'list_adherants_add']);
+    Route::post('/adherants/{card_uid}/delete', [CardController::class,'list_adherants_del'])->name('del_user_card');
 });
 
 Route::controller(CalendrierController::class)->prefix("/calendrier")->group(function () {

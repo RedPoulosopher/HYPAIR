@@ -87,7 +87,7 @@ class LoginController extends Controller
         // Connexion automatique
         Auth::login($user, true);
 
-        return redirect('/telethon/questions');
+        return redirect('/');
         //return redirect('/');
     }
 

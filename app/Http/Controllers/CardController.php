@@ -7,8 +7,11 @@ use App\Models\CardModel;
 use Illuminate\Http\Request;
 use App\Models\Entite;
 use App\Models\FilesRegistre;
+use App\Models\User;
+use App\Models\UserCard;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class CardController extends Controller
@@ -67,8 +70,7 @@ class CardController extends Controller
             'couleur2' => 'required|string|max:7',
             'couleur_text1' => 'required|string|max:7',
             'couleur_text2' => 'required|string|max:7',
-            'conditions_expiration' => 'nullable|string|max:255',
-            'expiration_date' => 'nullable|date',
+            'active' => 'nullable|boolean'
         ]);
 
         // Récupération de la carte ou création
@@ -92,9 +94,7 @@ class CardController extends Controller
         $card->color_2 = $request->couleur2;
         $card->font_color_1 = $request->couleur_text1;
         $card->font_color_2 = $request->couleur_text2;
-
-        //$card->conditions_expiration = $request->conditions_expiration;
-        //$card->expiration_date = $request->expiration_date;
+        $card->active = $request->boolean("active");
 
         // Logo
         if ($request->hasFile('image_logo')) {
@@ -143,17 +143,71 @@ class CardController extends Controller
             ->route('index_card', [$entite->uid])
             ->with('success', $message);
     }
-    public function list_users($card_id)
+
+    public function delete_card(Request $request)
     {
-        AutorisationGestion::protectionPage("gerer_membre");
+        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
+        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
+        $cardModel->delete();
 
-        $est_bureau = AutorisationGestion::gestion('gerer_bureau');
-
-        $entite = Entite::where('id', session('entite_id'))->first();
+        return redirect()->route("index_card",$request['entite_uid'])
+            ->with('success', 'La carte a été supprimée correctement.');
+    }
+    public function list_adherants(Request $request){
+        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
+        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
+		$listUsers = User::all();
 
         return view('adherants.list_users')->with([
             'entite' => $entite,
-            'est_bureau' => $est_bureau,
+            'cardModel' => $cardModel,
+            'listUsers' => $listUsers
         ]);
+    }
+
+    public function list_adherants_add(Request $request){
+        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
+        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
+
+        $request->validate([
+            'user_uid' => 'required|exists:users,uid',
+        ]);
+
+        $user = User::where('uid', $request['user_uid'])->first();
+        if (!$user) {
+            return back()->withErrors(["msg" => "L'uid fourni ne correspond à aucun utilisateur."]);
+        }
+
+
+        UserCard::firstOrCreate([
+            'card_model_uid' => $cardModel->uid,
+            'user_uid' => $user->uid,
+            'added_by' => Auth::user()->uid
+        ]);
+
+        return back()->with('success', 'Carte attribué avec succès.');
+
+    }
+
+    public function list_adherants_del(Request $request){
+        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
+
+        $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
+
+        $request->validate([
+            'user_uid' => 'required|exists:users,uid',
+        ]);
+
+        $user = User::where('uid', $request['user_uid'])->first();
+        if (!$user) {
+            return back()->withErrors(["msg" => "L'uid fourni ne correspond à aucun utilisateur."]);
+        }
+
+        UserCard::where('user_uid', $user->uid)->where('card_model_uid', $cardModel->uid)->delete();
+
+        return back()->with('success', 'Rôle supprimé avec succès.');
     }
 }

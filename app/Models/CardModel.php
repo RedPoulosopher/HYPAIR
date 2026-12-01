@@ -26,9 +26,9 @@ class CardModel extends Model
         'font_color_1',
         'font_color_2',
         'background',
-        'expirate_condition',
+        'active',
     ];
-    
+
     public function entity()
     {
         return $this->belongsTo(Entite::class, 'entite_uid', 'uid');

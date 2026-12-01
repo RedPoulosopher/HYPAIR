@@ -47,7 +47,7 @@ return new class extends Migration
             $table->string('font_color_1')->nullable();
             $table->string('font_color_2')->nullable();
             $table->foreignUuid('background')->nullable()->constrained('files_registre', 'uid')->onDelete('set null');
-            $table->json('expirate_condition')->nullable();
+            $table->boolean('active')->nullable();
             $table->timestamps();
         });
 

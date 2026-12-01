@@ -23,6 +23,23 @@
         return "#".$r.$g.$b."ff";
     }
 ?>
+
+
+
+</form>
+
+{{-- Formulaire indépendant de suppression --}}
+@if(isset($cardModel))
+    <form
+        id="delete-card-model-form"
+        action="{{ route('delete_card', [$entite->uid,$cardModel->uid]) }}"
+        method="POST"
+    >
+        @csrf
+        @method('DELETE')
+    </form>
+@endif
+
 <main id="main-content">
         <section>
             @if (!isset($cardModel))
@@ -106,13 +123,40 @@
 
                         <x-image_file :nameGrpFile="'Arrière Plan'" :alea="'background'" :urlImg="isset($cardModel) ? ($cardModel?->getBackground?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
 
+
                         <span>* Les champs marqués d'une astérisque sont obligatoires</span>
                     </div>
 
+                    <div class="groupe card">
+                        <h2>Paramètres: </h2>
+                        <label class="input_groupe">
+                            <input type="checkbox" name="active" value="1"
+                                {{ old('active', $cardModel?->active ?? true) ? 'checked' : '' }}>
+                            Carte active
+                        </label>
+                    </div>
 
-                    <button type="submit" class="bouton primaire ombre_petite"
-                        style="float:right;"><span>{{ !isset($cardModel) ? 'CRÉER' : 'MODIFIER' }}</span></button>
 
+                    <div class="actions-card" style="display: flex; justify-content: flex-end; gap: 10px;">
+
+                        {{-- Bouton supprimer uniquement en modification --}}
+                        @if(isset($cardModel))
+                            <button
+                                type="submit"
+                                form="delete-card-model-form"
+                                class="bouton danger ombre_petite"
+                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette carte ? Cette action est irréversible.')"
+                            >
+                                <span>SUPPRIMER</span>
+                            </button>
+                        @endif
+
+                        {{-- Bouton créer / modifier --}}
+                        <button type="submit" class="bouton primaire ombre_petite">
+                            <span>{{ !isset($cardModel) ? 'CRÉER' : 'MODIFIER' }}</span>
+                        </button>
+
+                    </div>
                 </form>
             </div>
         </section>

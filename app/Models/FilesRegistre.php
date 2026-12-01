@@ -6,6 +6,7 @@ use App\Services\FileService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Support\Facades\Storage;
+use Override;
 
 class FilesRegistre extends Model
 {
@@ -37,5 +38,12 @@ class FilesRegistre extends Model
 
     public function url(){
         return "/files/" . $this->disk . "/" . $this->path;
+    }
+
+    #[Override]
+    public function delete()
+    {
+        Storage::disk($this->disk)->delete($this->path);
+        return parent::delete();
     }
 }

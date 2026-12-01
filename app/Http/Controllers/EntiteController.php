@@ -49,7 +49,7 @@ class EntiteController extends Controller
 			);
 		}
 
-		
+
 		return view('entite.personalisation')
 			->with('entite_parant_uid', $entite_courante->uid)
 			->with('entite_types',$entite_types)
@@ -125,6 +125,7 @@ class EntiteController extends Controller
 			'alias' => ['nullable', 'max:191', 'email:rfc'],
 			'tags' => ['filled', 'max:300'],
 			'visible' => ['nullable', 'boolean'],
+			'visible_public' => ['nullable', 'boolean'],
 			'short_description' => ['nullable', 'max:255'],
 			'description' => ['nullable'],
 			'color_1' => ['filled'],
@@ -170,6 +171,7 @@ class EntiteController extends Controller
 		$entite->email = $request->email;
 		$entite->alias = $request->alias;
 		$entite->visible = $request->has('visible');
+		$entite->visible_public = $request->has('visible_public');
 		$entite->short_description = $request->short_description;
 		$entite->description = $request->description;
 		$entite->color_1 = $request->color_1;
@@ -209,9 +211,9 @@ class EntiteController extends Controller
 	{
 		$asso_gerante = Entite::existe($request["entite_uid"]);
 		$entite = Entite::existe($request["supp_uid"]);
-		
+
 		if($asso_gerante->uid == $entite->parent_uid){
-			$entite->delete();	
+			$entite->delete();
 		}
 		return redirect()->back();
 	}
@@ -230,6 +232,7 @@ class EntiteController extends Controller
         }
 		$site = Site::where("id",$request["site"])->firstOrFail();
 		$entites_independantes = $site->entites->where("parent_uid","=",null)->where("parent_uid","!=",null)->where("visible","=",1);
+        if (!Auth::check()) $entites_independantes = $entites_independantes->where("visible_public","=",1);
 		$bureaux = Entite::where("type","=",EntiteType::Bureau->value)->get();
 		//$entites_dependantes = $site->entites->where("parent_uid","!=",null);
 
@@ -248,10 +251,12 @@ class EntiteController extends Controller
 			}else{
 				$clubs_comites[$bureaux[$i]->uid] = $bureaux[$i]->getEntitesDependants()->whereHas('sites', function ($query) use ($site) {
 					$query->where('id', $site->id);
-				})->where("visible","=",1)->get();
+				})->where("visible","=",1);
+                if (!Auth::check()) $clubs_comites[$bureaux[$i]->uid] =  $clubs_comites[$bureaux[$i]->uid]->where("visible_public","=",1);
+                $clubs_comites[$bureaux[$i]->uid] = $clubs_comites[$bureaux[$i]->uid]->get();
 			}
 		}
-		
+
 		return view(
 			'entite.index_site',
 			[

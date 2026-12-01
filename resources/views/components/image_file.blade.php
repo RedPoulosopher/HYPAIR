@@ -3,11 +3,11 @@
     <p class="description">Soit un svg de moins de 70ko, soit une image de plus de 512px par côté.</p>
 
     <br>
-    <div class="@if(isset($displayMode)) 
+    <div class="@if(isset($displayMode))
             @if($displayMode==2)
                 photo_carre
             @elseif ($displayMode==1)
-                photo_rect 
+                photo_rect
             @else
                 photo_rond
             @endif
@@ -19,9 +19,13 @@
         <input type="file" name="image_{{$alea}}" class="input" id="original_input_file_{{$alea}}" accept="image/*" onchange="affichage_photo_dynamique_{{$alea}}(event)">
     </label>
     <span class="filename" id="filename_{{$alea}}">Sélectionnez un fichier</span>
-    <button type="button" id="remove_file_{{$alea}}" onclick="supprimer_photo_{{$alea}}()" style="display:none;">
-        ✕
-    </button>
+
+    @isset($suppMode)
+        <button type="button" id="remove_file_{{$alea}}" onclick="supprimer_photo_{{$alea}}()" style="{{ empty($urlImg) ? "display:none;" : "" }}">
+            ✕
+        </button>
+        <input type="checkbox" id="image_{{$alea}}_empty" name="image_{{$alea}}_empty" value="1" style="display: none;" {{ empty($urlImg) ? "checked" : "" }}>
+    @endisset
 </label>
 
 
@@ -65,11 +69,15 @@
             URL.revokeObjectURL(photo_profil_{{$alea}}.src);
             filename_{{$alea}}.innerHTML = event.target.files[0].name;
 
-            document.getElementById('remove_file_{{$alea}}').style.display = "inline-block";
+            @isset($suppMode)
+                    document.getElementById('remove_file_{{$alea}}').style.display = "inline-block";
+                    document.getElementById('image_{{$alea}}_empty').checked = false; // Décoché
+            @endisset
         };
     }
 
     function supprimer_photo_{{$alea}}() {
+
         // Réinitialiser l'input file
         bouton_modifier_{{$alea}}.value = "";
 
@@ -77,7 +85,10 @@
         filename_{{$alea}}.innerHTML = "Sélectionnez un fichier";
 
         // Masquer le bouton de suppression
-        document.getElementById('remove_file_{{$alea}}').style.display = "none";
+        @isset($suppMode)
+            document.getElementById('remove_file_{{$alea}}').style.display = "none";
+            document.getElementById('image_{{$alea}}_empty').checked = true;  // Coché
+        @endisset
 
         photo_profil_{{$alea}}.src = "";
     }

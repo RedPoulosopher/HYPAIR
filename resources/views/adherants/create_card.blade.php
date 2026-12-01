@@ -46,7 +46,7 @@
 
                     <div class="groupe card">
                         @if(isset($cardModel))
-                            <input name="card_model_uid" value="{{ $cardModel->uid }}"/>
+                            <input name="card_model_uid" value="{{ $cardModel->uid }}" style="display: none"/>
                             @include("components.card_view_model",["card"=>$cardModel,"card_username"=>"Nom Prénom"])
                         @else
                             @include("components.card_view",["card"=>null])
@@ -104,7 +104,7 @@
 
                         <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="isset($cardModel) ? ($cardModel?->getLogo?->url() ?? '') : ($entite?->getLogo?->url() ?? '')" :displayMode="2"/>
 
-                        <x-image_file :nameGrpFile="'Arrière Plan'" :alea="'background'" :urlImg="isset($cardModel) ? ($cardModel?->getBackground?->url() ?? '') : ''" :displayMode="1"/>
+                        <x-image_file :nameGrpFile="'Arrière Plan'" :alea="'background'" :urlImg="isset($cardModel) ? ($cardModel?->getBackground?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
 
                         <span>* Les champs marqués d'une astérisque sont obligatoires</span>
                     </div>

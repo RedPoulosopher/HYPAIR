@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Models\CardModel;
 use Illuminate\Http\Request;
 use App\Models\Entite;
+use App\Models\FilesRegistre;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ class CardController extends Controller
     public function index_card(Request $request)
     {
         AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-        
+
         $entite = Entite::where('uid', $request['entite_uid'])->first();
         $cardModels = CardModel::where('entite_uid',$request['entite_uid'])->get();
 
@@ -29,7 +30,7 @@ class CardController extends Controller
     public function create_card(Request $request)
     {
         AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-        
+
         $entite = Entite::where('uid', $request['entite_uid'])->first();
 
         return view('adherants.create_card')->with([
@@ -40,7 +41,7 @@ class CardController extends Controller
     public function edit_card(Request $request)
     {
         AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-        
+
         $entite = Entite::where('uid', $request['entite_uid'])->first();
         $carteModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
 
@@ -129,7 +130,12 @@ class CardController extends Controller
                 "public",
                 ["acces" => 'public']
             );
+        }elseif($request->boolean("image_background_empty")){
+            if($card->background){
+                FilesRegistre::find($card->background)->delete();
+            }
         }
+
 
         $card->save();
 

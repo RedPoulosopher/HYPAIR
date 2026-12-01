@@ -36,6 +36,7 @@ class Entite extends Model
         'description',
         'founded_year',
         'visible',
+        'visible_public',
         'color_1',
         'color_2',
         'email',
@@ -51,6 +52,7 @@ class Entite extends Model
         return [
             'type' => EntiteType::class,
             'visible' => 'boolean',
+            'visible_public' => 'boolean',
             'founded_year' => 'integer',
         ];
     }

@@ -187,6 +187,16 @@
                                 L’entité est visible
                             </label>
                         </label>
+
+                        <label class="input_groupe">
+                            <p class="titre">Visible sans connection :</p>
+
+                            <label>
+                                <input type="checkbox" name="visible_public" value="1"
+                                    {{ old('visible_public', $entite->visible_public ?? true) ? 'checked' : '' }}>
+                                L’entité est visible publiquement
+                            </label>
+                        </label>
                     </div>
 
                     <span>* Les champs marqués d'une astérisque sont obligatoires</span>

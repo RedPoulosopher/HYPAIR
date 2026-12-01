@@ -20,6 +20,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->year('founded_year')->nullable();
             $table->boolean('visible')->default(true);
+            $table->boolean('visible_public')->default(true);
             $table->string('color_1')->nullable();
             $table->string('color_2')->nullable();
             $table->string('email')->nullable();

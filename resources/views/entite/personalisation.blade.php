@@ -46,7 +46,7 @@
                 @if (Session::has('success'))
                     <p class="explication">L'entite a été créée correctement ! Elle est disponible.</p>
                 @endif
-                <form method="POST" enctype="multipart/form-data">
+                <form method="POST" enctype="multipart/form-data" action="{{ route("create_entite","admin_SU") }}">
                     @csrf
                     @if ($errors->any())
                         <div class="erreurs">
@@ -56,7 +56,7 @@
                         </div>
                     @endif
                     <div class="groupe card">
-                        <input type="text" style="display: none" name="entite_courante_uid" required value="{{ $entite_courante_uid ?? ($entite->uid ?? '') }}"/>
+                        <input type="text" style="display: none" name="entite_courante_uid" value="{{ $entite_courante_uid ?? ($entite->uid ?? '') }}"/>
                         <input type="number" style="display: none" name="creation" required value="{{ $creation }}"/>
                         <label class="input_groupe">
                             <p class="titre">* Nom :</p>
@@ -74,19 +74,21 @@
                             <input style="display: none" style="text" name="uid" class="input" required value="{{ old('uid') ?? ($entite->uid ?? '') }}" autocomplete="off"/>
                         @endif
 
-                        @if ($creation)
-                            <label class="input_groupe" style="display: none;">
-                                <p class="titre">* Ratachement :</p>
-                                <select name="parent_uid" class="input" spellcheck="false" required
-                                    select="{{ old('parent_uid') ?? ($entite_parant_uid ?? '') }}">
-                                    <option selected disabled="disabled"></option>
-                                    @foreach ($entites as $entite_)
-                                        <option value="{{ $entite_->uid }}">{{  $entite_->name }}</option>
-                                    @endforeach
-                                    <option value="independant">Independant</option>
-                                </select>
-                            </label>
+                        <label class="input_groupe"
+                        @if (!$creation || !is_null($entite_parant_uid))
+                            style="display:none;"
                         @endif
+                        >
+                            <p class="titre">* Ratachement :</p>
+                            <select name="parent_uid" class="input" spellcheck="false" required
+                                select="{{ old('parent_uid') ?? ($entite_parant_uid ?? '') }}">
+                                <option selected value="independant">Independant</option>
+                                @foreach ($entites as $entite_)
+                                    <option value="{{ $entite_->uid }}">{{  $entite_->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+
 
                         @if ($creation)
                             <label class="input_groupe">

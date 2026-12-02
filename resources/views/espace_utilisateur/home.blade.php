@@ -46,7 +46,7 @@
               <li><a id="menu_deconnexion" tabindex="2" href="/deconnexion">Se déconnecter</a></li>
           </ul>
         </div>
-        
+
         @if($user->bio)
           <div id="bio">
             {!! nl2br(strip_tags($user->bio)) !!}
@@ -73,15 +73,21 @@
       <h1>Mes entités</h1>
 
       @if(count($entites_admin)>0)
-        <a href="{{ route('index_SU') }}">dashboard admin</a>
-      @endif
-
-      @if(count($entites_admin)>0)
-        <h2>Admin</h2>        
+        <h2>Admin</h2>
         <div class="entites-wrapper">
-                @foreach ($entites_admin as $entite)
-                    <x-entite :asso="$entite" :destination="$entite->lien_gestion_relatif()" />
-                @endforeach
+            <a class="entite" href="{{ route('index_SU') }}">
+                <div class="logo ombre_petite">
+                    <div class="cercle" style="border-color: #a40b0b"></div>
+                    <img src="" />
+                </div>
+                <div class="info" style="text-align:center;">
+                    <p class="nom">Dashboard SU</p>
+                </div>
+            </a>
+
+            @foreach ($entites_admin as $entite)
+                <x-entite :asso="$entite" :destination="$entite->lien_gestion_relatif()" />
+            @endforeach
         </div>
       @endif
 
@@ -99,7 +105,7 @@
 </div>
 
 <script>
-  
+
   /*meatball*/
   var ouvert = false;
   var el_menu_meatballs;
@@ -107,9 +113,9 @@
   var taille_x_meatballs;
   /*accessibilité*/
   var reglages;
-  
+
   window.onload = init;
-  
+
   function init() {
     /*meatball*/
     el_menu_meatballs = document.getElementById("menu_meatballs");
@@ -130,7 +136,7 @@
       }
     });
   };
-  
+
   /*meatball*/
   function menu_meatballs(){
     if (ouvert) {

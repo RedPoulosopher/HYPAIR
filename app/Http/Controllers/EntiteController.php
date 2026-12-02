@@ -26,23 +26,24 @@ class EntiteController extends Controller
 
 
 	public function create(Request $request){
+        if(!isset($request['entite_uid']))$request['entite_uid']="";
         AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
 
 		$entite_courante = Entite::where('uid',$request['entite_uid'])->first();
 		$sites = Site::all();
 		$entites = Entite::all();
 		$entite_types = array();
-		if($entite_courante->type==EntiteType::Administration
-			|| $entite_courante->type==EntiteType::Association
-			|| $entite_courante->type==EntiteType::Syndicat
-			|| $entite_courante->type==EntiteType::Comite
-			|| $entite_courante->type==EntiteType::Club){
+		if($entite_courante?->type==EntiteType::Administration
+			|| $entite_courante?->type==EntiteType::Association
+			|| $entite_courante?->type==EntiteType::Syndicat
+			|| $entite_courante?->type==EntiteType::Comite
+			|| $entite_courante?->type==EntiteType::Club){
 			$entite_types = [EntiteType::Liste];
-		}else if($entite_courante->type==EntiteType::Bureau){
+		}else if($entite_courante?->type==EntiteType::Bureau){
 			$entite_types = [EntiteType::Comite,EntiteType::Club,EntiteType::Liste];
-		}else if($entite_courante->type==EntiteType::Liste){
+		}else if($entite_courante?->type==EntiteType::Liste){
 			abort(405);
-		}else{
+		}else if(is_null($entite_courante)){
 			$entite_types = array_map(
 				fn(EntiteType $case) => $case,
 				EntiteType::cases()
@@ -51,19 +52,20 @@ class EntiteController extends Controller
 
 
 		return view('entite.personalisation')
-			->with('entite_parant_uid', $entite_courante->uid)
+			->with('entite_parant_uid', $entite_courante?->uid)
 			->with('entite_types',$entite_types)
 			->with('entites',$entites)
 			->with('sites',$sites)
 			->with('creation',1)
-			->with('entite_courante_uid',$entite_courante->uid);
+			->with('entite_courante_uid',$entite_courante?->uid);
 	}
 
 
 	public function store(Request $request)
 	{
 		$entite_courante = $request->entite_courante_uid;
-		AutorisationGestion::require(0,$entite_courante);
+        if(is_null($entite_courante))$entite_courante="";
+		AutorisationGestion::require(Permission::ENTITY_MANAGE,$entite_courante);
 
 		$sites = Site::pluck('id')->toArray();
 		$parents_uids = array();
@@ -209,6 +211,7 @@ class EntiteController extends Controller
 
 	public function delete(Request $request) //réservé à l'AIR et aux bureaux
 	{
+        AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
 		$asso_gerante = Entite::existe($request["entite_uid"]);
 		$entite = Entite::existe($request["supp_uid"]);
 
@@ -284,32 +287,49 @@ class EntiteController extends Controller
 
 	public function index_manager_entites(Request $request) //réservé aux bureaux
 	{
-		$asso_gerante = Entite::existe($request["entite_uid"]);
+		$asso_gerante = Entite::where("uid",$request["entite_uid"])->first();
+        $entites_dependantes=null;
+        $SU=false;
+    	if(!is_null($asso_gerante)){
+            AutorisationGestion::require(Permission::ENTITY_MANAGE,$asso_gerante->uid);
+            $entites_dependantes = $asso_gerante->getEntitesDependants();
+        }else{
+            AutorisationGestion::require(Permission::ENTITY_MANAGE,"");
+            $entites_dependantes = Entite::query();//Entite::where("parent_uid",null);
+            $SU=true;
+        }
 
-		$entites_dependantes = $asso_gerante->getEntitesDependants();
+        switch($request->query('type')){
+            case "independants":
+                $entites_dependantes=$entites_dependantes->where(function ($query) {
+                    $query->where("type",EntiteType::Administration->value)
+                        ->orWhere("type",EntiteType::Syndicat->value)
+                        ->orWhere("type",EntiteType::Association->value);
+                });
+                break;
+            case "bureau":
+                $entites_dependantes=$entites_dependantes->where("type",EntiteType::Bureau->value);
+                break;
+            case "comite":
+                $entites_dependantes=$entites_dependantes->where(function ($query) {
+                    $query->where("type", EntiteType::Comite->value)
+                        ->orWhere("type", EntiteType::Club->value);
+                });
+                break;
+            case "liste":
+                $entites_dependantes=$entites_dependantes->where("type",EntiteType::Liste->value);
+                break;
+        }
+        return view(
+            'entite.index_admin',
+            [
+                "asso_gerante" => $asso_gerante,
+                "entites_dependantes" => $entites_dependantes->get(),
+                "SU"=>$SU,
+                "est_bureau" => !is_null($asso_gerante) ? $asso_gerante->type==EntiteType::Bureau : false
+            ]
+        );
 
-		switch($request->query('type')){
-			case "independants":
-				$entites_dependantes=$entites_dependantes->where("type",EntiteType::Administration->value)
-				->orWhere("type",EntiteType::Syndicat->value)
-				->orWhere("type",EntiteType::Association->value);
-			case "bureau":
-				$entites_dependantes=$entites_dependantes->where("type",EntiteType::Bureau->value);
-			case "comite":
-				$entites_dependantes=$entites_dependantes->where("type",EntiteType::Comite->value)
-				->orWhere("type",EntiteType::Club->value);
-			case "liste":
-				$entites_dependantes=$entites_dependantes->where("type",EntiteType::Liste->value);
-		}
-
-
-		return view(
-			'entite.index_admin',
-			[
-				"asso_gerante" => $asso_gerante,
-				"entites_dependantes" => $entites_dependantes->get()
-			]
-		);
 	}
 
 	/*public function index_admin(Request $request) //réservé à l'AIR et aux bureaux

@@ -56,6 +56,8 @@ Route::get('/confidentialite', function () {
 
 Route::prefix('/admin_dashboard')->group(function(){
     Route::get('/',[UserController::class,"index_su"])->name("index_SU");
+    Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
+    Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
 
     Route::get('/acces',[ControllerAccesController::class,"index"])->name("controller-acces.index");
     Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");

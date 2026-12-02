@@ -22,7 +22,7 @@ class AutorisationGestion
             ->exists();
         //if(!$entitePerm) return False;
 
-        
+
         $user = Auth::user();
 
         if (!$user) {
@@ -192,7 +192,7 @@ class AutorisationGestion
                     break;
                 case 'private':
                     break;
-                
+
             }
         }
         abort(404);

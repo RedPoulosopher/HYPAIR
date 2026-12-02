@@ -100,6 +100,7 @@ class CardController extends Controller
         if ($request->hasFile('image_logo')) {
             FileService::validation_img($request->image_logo);
 
+            if($card->logo) FilesRegistre::find($card->logo)->delete();
             $card->logo = FileService::upload(
                 $request->image_logo,
                 "logo_cards",
@@ -107,7 +108,6 @@ class CardController extends Controller
                 ["acces" => 'public']
             );
         } elseif (!$card->exists) {
-            //$card->logo = $entite->getLogo?->uid;
             $logo = $entite->getLogo;
 
             if ($logo) {
@@ -124,6 +124,7 @@ class CardController extends Controller
         if ($request->hasFile('image_background')) {
             FileService::validation_img($request->image_background);
 
+            if($card->background) FilesRegistre::find($card->background)->delete();
             $card->background = FileService::upload(
                 $request->image_background,
                 "background_cards",
@@ -131,9 +132,7 @@ class CardController extends Controller
                 ["acces" => 'public']
             );
         }elseif($request->boolean("image_background_empty")){
-            if($card->background){
-                FilesRegistre::find($card->background)->delete();
-            }
+            if($card->background) FilesRegistre::find($card->background)->delete();
         }
 
 

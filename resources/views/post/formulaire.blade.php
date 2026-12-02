@@ -59,7 +59,7 @@
 
 
                 <div class="groupe card">
-                    <label class="input_groupe">
+                    <!--<label class="input_groupe">
                         <p class="titre">Bannière :</p>
                         <p class="description"></p>
                         <label id="file-upload">
@@ -67,7 +67,8 @@
                             Sélectionnez un fichier
                         </label>
                         <span id="filename">Aucun fichier sélectionné</span>
-                    </label>
+                    </label>-->
+                    <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($post) ? ($post?->getBanniere?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
                 </div>
 
 
@@ -83,9 +84,7 @@
                             <input type="text" name="tags" autocomplete="off" class="input" id="tags_doc"
                                 value="{{ old('tags') ?? ( $post->tags ?? '') }}" />
                         </label>
-                    </div>
 
-                    <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre">Rattaché à l'event :</p>
                             <select name="event_uid" class="input" spellcheck="false">
@@ -111,25 +110,21 @@
                                 @endempty
                             </select>
                         </label>
-                    </div>
 
-                    <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre"> Collaboration </p>
-                            <p class="description"> En collaboration avec quelle autre association ?</p>                        
+                            <p class="description"> En collaboration avec quelle autre association ?</p>
                             <ul name="entite_collab_id" spellcheck="false">
-                                @foreach ($entites as $entite)                                    
-                                <li>    
+                                @foreach ($entites as $entite)
+                                <li>
                                     <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
                                     @checked((isset($post) && $post->entite_collab()->get()->pluck('uid')->contains($entite->uid)))>
                                         {{$entite->name }}
-                                </li>                                            
+                                </li>
                                 @endforeach
                             </ul>
                         </label>
-                    </div>
 
-                    <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre">Date de publication :</p>
                             <input type="datetime-local" name="published_at" class="input" min="01-01-2023"
@@ -142,10 +137,7 @@
                                 value="{{ old('archived_at') ?? ($post->archived_at ?? '') }}" min="2000-01-01"
                                 max="2100-12-31" />
                         </label>
-                    </div>
 
-
-                    <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre">Campus</p>
                             <p class="description">Post destiné aux étudiants de quel campus ?</p>
@@ -180,24 +172,6 @@
                 "image", "|", "table", "horizontal-rule", "|", "preview"
             ],
             spellChecker: false,
-        });
-
-        var input = document.getElementById('original_input');
-        var label = document.getElementById('filename');
-
-        input.addEventListener( 'change', function( e )
-        {
-            labelVal = label.innerHTML;
-            var fileName = '';
-            if( this.files && this.files.length > 1 )
-                fileName = ( this.getAttribute( 'data-multiple-caption' ) || '' ).replace( '{count}', this.files.length );
-            else
-                fileName = e.target.value.split( '\\' ).pop();
-
-            if( fileName )
-                label.innerHTML = "File name : " + fileName;
-            else
-                label.innerHTML = labelVal;
         });
     </script>
 @endpushonce

@@ -14,6 +14,7 @@
             <a href="{{ $post->url() }}">
                 <h2>{{ $post->title }}</h2>
             </a>
+
             <p>Posté par {{ $post->entite->name }}<span class="separator">•</span>
                 @foreach ($post->entite_collab as $entite)
                     {{ $entite->name }}

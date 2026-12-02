@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\FilesRegistre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use \App\Models\ReseauSocialListe;
@@ -87,25 +88,13 @@ class UserController extends Controller
 
   public function maj_photo_profil(Request $request) {
     if (Auth::check()) {
-
-      $user = Auth::user();
-			FileService::validation_img($request['image_photo']);
-			$user->profile_picture = FileService::upload($request['image_photo'],"profile_picture","public",["acces"=>'public']);
-			FileService::transformImagePathToSquare512('public',$user->profilePicture->path);
-      /*$validation = [
-  			'input-photo' => ['required','image','dimensions:min_width=256,min_height=256','max:100000']
-  		];
-      $messages_custom = [
-        'input-photo.dimensions' => 'L\'image doit faire au minimum 256px en largeur et en hauteur.',
-        'input-photo.max' => 'L\'image est trop lourde, réessayez avec une image d\'une taille inférieure à 100 méga-octets.',
-        'input-photo.uploaded' => 'L\'image est trop lourde, réessayez avec une image d\'une taille inférieure à 100 méga-octets.'
-      ];
-  		$this->validate($request, $validation, $messages_custom);
-      GestionPhotoDeProfil::stocker_photo_profil($request->file('input-photo'), $user);
-      $user->photo = 1;*/
-      $user->save();
-
-      return redirect('/home');
+        $user = Auth::user();
+        FileService::validation_img($request['image_photo']);
+        if($user->profile_picture) FilesRegistre::find($user->profile_picture)->delete();
+        $user->profile_picture = FileService::upload($request['image_photo'],"profile_picture","public",["acces"=>'public']);
+        FileService::transformImagePathToSquare512('public',$user->profilePicture->path);
+        $user->save();
+        return redirect('/home');
     }
     return redirect('/login');
   }

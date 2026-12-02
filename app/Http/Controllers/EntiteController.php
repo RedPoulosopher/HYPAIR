@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\EntiteType;
 use App\Enums\Permission;
 use App\Models\Entite;
+use App\Models\FilesRegistre;
 use App\Models\Site;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
@@ -181,6 +182,7 @@ class EntiteController extends Controller
 
 		if($request['creation'] || $request->has('image_logo')){
 			FileService::validation_img($request->image_logo);
+            if($entite->logo) FilesRegistre::find($entite->logo)->delete();
 			$entite->logo = FileService::upload($request->image_logo,"logo_entites","public",["acces"=>'public']);
 			FileService::transformImagePathToSquare512('public',$entite->getLogo->path);
 		}

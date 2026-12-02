@@ -78,7 +78,7 @@
             <a class="entite" href="{{ route('index_SU') }}">
                 <div class="logo ombre_petite">
                     <div class="cercle" style="border-color: #a40b0b"></div>
-                    <img src="" />
+                    <img src="{{ Vite::Image('notifications/badge.png') }}" />
                 </div>
                 <div class="info" style="text-align:center;">
                     <p class="nom">Dashboard SU</p>

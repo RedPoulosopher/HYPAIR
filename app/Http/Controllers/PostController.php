@@ -10,6 +10,7 @@ use \App\Services\AutorisationGestion;
 use App\Models\Site;
 use App\Models\Entite;
 use App\Models\Event;
+use App\Models\FilesRegistre;
 use App\Services\FileService;
 use DateTime;
 use DateTimeZone;
@@ -29,7 +30,7 @@ class PostController extends Controller
 
     public static function getVisiblePostsByCampus($sites){
         $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-        
+
         $posts = $sites->posts->where('published_at', '<', $now)
                                ->filter(function($post){
                                     $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
@@ -49,7 +50,7 @@ class PostController extends Controller
         $posts = PostController::getVisiblePostsByCampus($sites);
         $allPostsVisible = count($posts) <= 10;
         $posts = $posts->take(10);
-        
+
         // On regarde si l'utilisateur à ce site en tant que campus
         $canSeeConfidentiel = false;
         if (Auth::check()) {
@@ -71,7 +72,7 @@ class PostController extends Controller
         $sites = Site::getFromLabel($site);
         // On récupère seulement les 10 derniers posts du site
         $posts = PostController::getVisiblePostsByCampus($sites);
-        
+
         // On regarde si l'utilisateur à ce site en tant que campus
         $canSeeConfidentiel = false;
         if (Auth::check()) {
@@ -122,7 +123,7 @@ class PostController extends Controller
 
         $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
         $oneMonthAgo = date('Y-m-d', strtotime("-1 month", strtotime($now)));
-        
+
         $events = Event::all();//Evenement::where('entite_uid', $request['entite_uid'])
         //                    ->where('temps_fin', '>', $oneMonthAgo)->get();//On ne montre que les events qui ne sont pas fini ou on terminé il y a moins d'un mois
         $sites = Site::all();
@@ -139,23 +140,24 @@ class PostController extends Controller
 
     public function store(Request $request){
         AutorisationGestion::require(Permission::POST_MANAGE,$request['entite_uid']);
-                
+
         $postRequest = $this->formulaire_traitement($request,$request['entite_uid']);
-        
+
         if($request['post_uid']){
             $post = Post::findOrFail($request['post_uid']);
             $post->update($postRequest);
         }else{
             $post = Post::create($postRequest);
         }
-    
-        if($request->has('banniere')){
-            FileService::validation_img($request->banniere);
-            $post->banner_uid = FileService::upload($request->banniere,"logo_entites","public",["acces"=>'public']);
+
+        if($request->has('image_banniere')){
+            FileService::validation_img($request->image_banniere);
+            if($post->banner_uid) FilesRegistre::find($post->banner_uid)->delete();
+            $post->banner_uid = FileService::upload($request->image_banniere,"logo_entites","public",["acces"=>'public']);
         }
 
         $json_data = ["acces"=>"certifie","acces_details"=> ["cards"=> [],"groups"=> [],"users"=> [],"membres"=> [],"sites"=> []]];
-        
+
         if (!empty($request->campus_id)) {
             foreach ($request->campus_id as $id) {
                 array_push($json_data["acces_details"]["sites"],["id"=>$id,"notify"=>true]);
@@ -171,7 +173,7 @@ class PostController extends Controller
         if (!empty($request->entite_collab_id)) {
             $post->entite_collab()->syncWithoutDetaching($request->entite_collab_id);
         }
-        
+
         return redirect('entite/' . $request['entite_uid'] . '/dashboard/post');
     }
     function stripAccents($str) {
@@ -181,7 +183,7 @@ class PostController extends Controller
     public function edit($entite_uid, $post_uid)
     {
         AutorisationGestion::require(Permission::POST_MANAGE,$entite_uid);
-        
+
         $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
         $oneMonthAgo = date('Y-m-d', strtotime("-1 month", strtotime($now)));
 
@@ -278,7 +280,7 @@ class PostController extends Controller
                 abort(403);
             }
         }
-        
+
 
         $validated = $request->validate(
             [

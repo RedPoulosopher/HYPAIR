@@ -15,9 +15,7 @@ use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
-
-
-	public function show(Request $request)
+	/*public function show(Request $request)
 	{
 		$niveau_administration = AutorisationGestion::niveau_administration();
 
@@ -71,7 +69,7 @@ class EventController extends Controller
 			'canSeeEvent' => $canSeeEvent,
 			'eventIsVisible' => $eventIsVisible
 		]);
-	}
+	}*/
 
 	public function show_home(Request $request)
 	{

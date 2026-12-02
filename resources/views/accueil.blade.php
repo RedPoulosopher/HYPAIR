@@ -49,17 +49,11 @@
             <h1>Actualités</h1>
 
             <div class="article-wrapper">
-                @if (Auth::check() && False && count($posts) > 0)
+                @if (Auth::check() && count($posts) > 0)
                     @foreach ($posts as $post)
-                        @if (!$post->confidentiel || ($post->confidentiel && $canSeeConfidentiel))
-                            <x-post :post="$post" />
-                        @endif
+                        <x-post :post="$post" />
                     @endforeach
-
-                    @if(!$allPostsVisible)
-                        <a href="/posts" id="voir-plus">Voir plus</a>
-                    @endif
-                @elseif (Auth::check() && False)
+                @elseif (Auth::check())
                     <p class="should-be-connected no-content">Aucun post pour le moment</p>
                 @else
                     <p class="should-be-connected no-content">Vous devez être connecté pour voir les posts</p>

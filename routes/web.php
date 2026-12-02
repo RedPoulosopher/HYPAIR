@@ -13,13 +13,14 @@ use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\TelethonController;
 use App\Http\Controllers\UserController;
+use App\Models\Post;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 
 
 Route::get('/', function(){
-    return view('accueil');
+    return view('accueil',["posts"=>Post::all()]);
 })->name('accueil');
 
 Route::get('/home',[UserController::class,'home']);

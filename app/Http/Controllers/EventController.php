@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Permission;
 use App\Models\Entite;
 use App\Models\Event;
+use App\Models\FilesRegistre;
 use App\Models\Site;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
@@ -59,7 +60,7 @@ class EventController extends Controller
 			}
 		}
 
-		
+
         $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
         $eventIsVisible = $now > $evenement->date_apparition;
 
@@ -137,14 +138,15 @@ class EventController extends Controller
         }else{
             $event = Event::create($eventRequest);
         }
-	
-		if($request->has('banniere')){
-			FileService::validation_img($request->banniere);
-			$event->banner_uid = FileService::upload($request->banniere,"logo_entites","public",["acces"=>'public']);
+
+		if($request->has('image_banniere')){
+			FileService::validation_img($request->image_banniere);
+            if($event->banner_uid) FilesRegistre::find($event->banner_uid)->delete();
+			$event->banner_uid = FileService::upload($request->image_banniere,"logo_entites","public",["acces"=>'public']);
 		}
 
         $json_data = ["acces"=>"certifie","acces_details"=> ["cards"=> [],"groups"=> [],"users"=> [],"membres"=> [],"sites"=> []]];
-        
+
         if (!empty($request->campus_id)) {
             foreach ($request->campus_id as $id) {
                 array_push($json_data["acces_details"]["sites"],["id"=>$id,"notify"=>true]);
@@ -167,7 +169,7 @@ class EventController extends Controller
         if (!empty($request->campus_id)) {
             $event->sites()->syncWithoutDetaching($request->campus_id);
         }
-        
+
         return redirect('entite/' . $request['entite_uid'] . '/dashboard/event');
 	}
 
@@ -211,7 +213,7 @@ class EventController extends Controller
 			"visibility_all" => $request->visibility_all,
 			"sub_registrations" => $request->sub_registrations,
             "tags" => $request->tags ? $request->tags : "",
-			
+
         ];
 
         return $eventRequest;
@@ -240,7 +242,7 @@ class EventController extends Controller
 			'my_entite' => $entite,
 			'entites' => $entites
 		]);
-		
+
 	}
 
 	public static function delete($entite_uid,$event_uid)
@@ -370,7 +372,7 @@ class EvenementController extends Controller
 			}
 		}
 
-		
+
         $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
         $eventIsVisible = $now > $evenement->date_apparition;
 
@@ -487,14 +489,14 @@ class EvenementController extends Controller
 			$user_site_ids = $user->campus->map(function ($campus) {
 				return $campus->id;
 			})->toArray();
-			
+
             return Evenement::select('evenements.titre', 'evenements.slug', 'evenements.temps_debut', 'evenements.temps_fin', 'evenements.id', 'entites.nom as entite_nom', 'entites.uid', 'sites_evenements.site_id')
                 ->where('temps_debut',  '<', $dateInSevenDays)
                 ->where('temps_fin', '>=', $now)
 				->where('date_apparition', '<', $nowFullDate)
 				->whereIn('sites_evenements.site_id', $user_site_ids)//Filtre pour ne garder que les évènements du/des campus de l'utilisateur
 				->groupBy('evenements.id')//S'assure qu'il n'y a pas de duplicata
-                ->orderBy('temps_debut', 'asc')//Dans l'ordre chronologique	
+                ->orderBy('temps_debut', 'asc')//Dans l'ordre chronologique
                 ->limit(5)
                 ->join('entites', 'entites.id', '=', 'evenements.entite_id')
                 ->join('sites_evenements', 'sites_evenements.evenement_id', '=', 'evenements.id')->get();

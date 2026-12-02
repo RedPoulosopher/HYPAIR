@@ -112,29 +112,21 @@
                     <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre"> Collaboration </p>
-                            <p class="description"> En collaboration avec quelle autre association ?</p>                        
+                            <p class="description"> En collaboration avec quelle autre association ?</p>
                             <ul name="entite_collab_id" spellcheck="false">
-                                @foreach ($entites as $entite)                                    
-                                <li>    
+                                @foreach ($entites as $entite)
+                                <li>
                                     <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
                                     @checked((isset($event) && $event->entite_collab()->get()->pluck('uid')->contains($entite->uid)))>
                                         {{$entite->name }}
-                                </li>                                            
+                                </li>
                                 @endforeach
                             </ul>
                         </label>
                     </div>
-                        
+
                     <div class="groupe card">
-                        <label class="input_groupe">
-                            <p class="titre">Bannière :</p>
-                            <p class="description"></p>
-                            <label id="file-upload">
-                                <input type="file" name="banniere" class="input" id="original_input" accept="image/*">
-                                Sélectionnez un fichier
-                            </label>
-                            <span id="filename">Aucun fichier sélectionné</span>
-                        </label>
+                        <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($event) ? ($event?->banner?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
                     </div>
 
                     <div class="groupe card">
@@ -219,7 +211,7 @@
                                 @foreach ($sites as $site)
                                     <li>
                                         <input type="checkbox" name="campus_id[]" value="{{ $site->id }}" id="campus_id_{{ $site->id }}"
-                                        
+
                                             @checked((isset($event) && $event->sites()->pluck('id')->contains($site->id)) ||
                                             (!isset($event) && (old('campus_id') ? in_array($site->id, old('campus_id')) : in_array($site->id, ($my_entite->sites->pluck('id')->toArray() ?? [])) )))/>
                                                     {{ Str::ucfirst($site->label) }}
@@ -228,7 +220,7 @@
                             </ul>
                         </label>
                     </div>
-                    
+
                 </details>
 
 

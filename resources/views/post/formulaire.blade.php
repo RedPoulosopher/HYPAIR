@@ -59,16 +59,7 @@
 
 
                 <div class="groupe card">
-                    <!--<label class="input_groupe">
-                        <p class="titre">Bannière :</p>
-                        <p class="description"></p>
-                        <label id="file-upload">
-                            <input type="file" name="banniere" class="input" id="original_input" accept="image/*">
-                            Sélectionnez un fichier
-                        </label>
-                        <span id="filename">Aucun fichier sélectionné</span>
-                    </label>-->
-                    <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($post) ? ($post?->getBanniere?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
+                    <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($post) ? ($post?->banner?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
                 </div>
 
 

@@ -45,13 +45,9 @@
                                     <th>Début</th>
                                     <th>Fin</th>
                                     <th>Lieu</th>
+                                    <th>Status</th>
                                     <th>Modifier</th>
                                     <th>Supprimer</th>
-
-                                    {{-- <th>Nombre de participants max</th>
-                                    <th>Pour cotisants ?</th>
-                                    <th>Confidentialité</th>
-                                    <th>Statut</th> --}}
                                 </tr>
                             </thead>
 
@@ -63,28 +59,7 @@
                                         <td><?= $evenement['ended_at'] ?></td>
                                         <td><?= $evenement['lieu'] ?></td>
 
-                                        {{-- <td><?= $evenement['max_participation'] ?></td>
-                                        
-                                        @if ($evenement['pour_cotisant'] == 0)
-                                            <td>Oui</td>
-                                        @else
-                                            if ($evenement['pour_cotisant'] == 1)
-                                                <td>Non</td>
-                                        @endif --}}
-
-
-                                        {{-- @if ($evenement['confidentialite'] == 0)
-                                            <td>Public</td>
-                                        @elseif ($evenement['confidentialite'] == 1)
-                                            <td>Membres de l'assos</td>
-                                        @elseif ($evenement['confidentialite'] == 2)
-                                            <td>Responsables & bureau</td>
-                                        @elseif ($evenement['confidentialite'] == 3)
-                                            <td>Bureau</td>
-                                        @elseif ($evenement['confidentialite'] == 4)
-                                            <td>Prez & vice-prez</td>
-                                        @endif --}}
-
+                                        <td><?= $evenement['validation_status'] ?></td>
 
                                         <td>
                                             <a href="event/modifier/<?= $evenement['uid'] ?>" class="bouton_action"
@@ -93,10 +68,9 @@
                                             </a>
                                         </td>
                                         <td>
-                                                <span class="bouton_action warning suppression_event">
-                                                    <i class="fa-solid fa-trash fa-lg"></i>
-                                                </span>
-                                            {{-- </a> --}}
+                                            <span class="bouton_action warning suppression_event">
+                                                <i class="fa-solid fa-trash fa-lg"></i>
+                                            </span>
                                         </td>
 
                                     </tr>
@@ -122,10 +96,10 @@
                                         <th>Début</th>
                                         <th>Fin</th>
                                         <th>Lieu</th>
-                                    </tr> 
+                                    </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($evenements_attente_validation as $evenement)                    
+                                    @foreach ($evenements_attente_validation as $evenement)
                                     @if ($evenement['validation'] == 0)
                                     <tr>
                                         <td><?= $evenement['nom'] ?></td>
@@ -133,24 +107,24 @@
                                         <td><?= $evenement['temps_debut'] ?></td>
                                         <td><?= $evenement['temps_fin'] ?></td>
                                         <td><?= $evenement['lieu'] ?></td>
-                                    
+
                                         <td>
                                             <a href="/<?= $evenement['uid'] ?>/entite/evenement/<?= $evenement['slug'] ?>" class="secondaire bouton bouton_action ombre_petite administrateur" style="color:black; border-color:black;">Detail</a><form method="POST" action="/bde/entite/evenement/validation">
                                                 @csrf
                                                 <button type="submit" name="id" value="<?= $evenement['id'] ?>" class="secondaire bouton bouton_action ombre_petite administrateur" style="color:green; border-color:green;">Valider</button>
                                             </form>
-                                            <p class="suppression_bde secondaire bouton bouton_action ombre_petite administrateur">Supprimer</p>  
+                                            <p class="suppression_bde secondaire bouton bouton_action ombre_petite administrateur">Supprimer</p>
                                         </td>
-    
+
                                     </tr>
                                     @endif
                                     @endforeach
-                                </tbody>                                                
+                                </tbody>
                         </table>
                         @else
                         <h4>Il n'y a aucun évènement en attente de validation !</h4>
                         @endif
-                    </div>      
+                    </div>
                 </section>
                 @endif --}}
 
@@ -173,7 +147,7 @@
     </main>
 
 
-    <script> 
+    <script>
         events = {!! json_encode($evenements) !!}
 
         const listener_click_retour = document.querySelectorAll('.info_bouton');

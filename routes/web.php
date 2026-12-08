@@ -125,16 +125,15 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
     Route::post('/adherants/{card_uid}/delete', [CardController::class,'list_adherants_del'])->name('del_user_card');
 });
 
-Route::controller(CalendrierController::class)->prefix("/calendrier")->group(function () {
-    Route::get('/{site?}', 'calendrier_general');
-    Route::get('/index_mois_json_general/{annee}-{mois}/{site?}', 'calendrier_index_json_general');
-});
+
+    Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
 
 
 Route::get('/entites/{site?}', [EntiteController::class, 'index_site']);
 
 
 Route::get("/entite/{entite_uid}/",[EntiteController::class,'show']);
+Route::get("/{entite_uid}/entite/evenement/{event_uid}",[EventController::class,'show']);
 
 
 Route::get('/contact', function () {

@@ -62,12 +62,9 @@
                 <div class="groupe card">
                     <label class="input_groupe">
                         <p class="titre">* Status de validation :</p>
-                        @php
-                            $VS = old('validation_status') ?? ($event->validation_status ?? '')
-                        @endphp
                         <select name="validation_status" class="input" spellcheck="false" required>
                             @foreach ($valEnum as $case)
-                                <option value="{{ $case }}" @selected($VS === $case)>{{  $case }}</option>
+                                <option value="{{ $case->name }}" @selected(old('validation_status') ?? ($event->validation_status ?? '') == $case->name)>{{ $case->value }}</option>
                             @endforeach
                         </select>
                     </label>
@@ -142,14 +139,13 @@
                         <label class="input_groupe">
                             <p class="titre">Visible pour tous :</p>
                             <p class="description"></p>
-                            <select name="visibility_all" class="input" spellcheck="false" select="{{ old('visibility_all') ?? ($event->visibility_all ?? '') }}">
-                                @if(isset($event))
-                                    <option value="1" selected>Oui</option>
-                                    <option value="0">Non</option>
-                                @else
-                                    <option value="1">Oui</option>
-                                    <option value="0" selected>Non</option>
-                                @endif
+                            <select name="visibility_all" class="input" spellcheck="false">
+                                <option value="1" @selected(old('visibility_all') ?? ($event->visibility_all ?? true) == 1)>
+                                    Oui
+                                </option>
+                                <option value="0" @selected(old('visibility_all') ?? ($event->visibility_all ?? true) == 0)>
+                                    Non
+                                </option>
                             </select>
                         </label>
                     </div>
@@ -158,14 +154,13 @@
                         <label class="input_groupe">
                             <p class="titre">Sous inscription :</p>
                             <p class="description"></p>
-                            <select name="sub_registrations" class="input" spellcheck="false" select="{{ old('sub_registrations') ?? ($event->sub_registrations ?? '') }}">
-                                @if(isset($event))
-                                    <option value="1" selected>Oui</option>
-                                    <option value="0">Non</option>
-                                @else
-                                    <option value="1">Oui</option>
-                                    <option value="0" selected>Non</option>
-                                @endif
+                            <select name="sub_registrations" class="input" spellcheck="false">
+                                <option value="1" @selected(old('sub_registrations', $event->sub_registrations ?? false) == 1)>
+                                    Oui
+                                </option>
+                                <option value="0" @selected(old('sub_registrations', $event->sub_registrations ?? false) == 0)>
+                                    Non
+                                </option>
                             </select>
                         </label>
                     </div>

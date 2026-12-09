@@ -22,7 +22,7 @@
 
         <div class="member">
             <div class="avatar">
-                <img src="@isset($cardviewpp) {{ $cardviewpp }} @endisset" id="image-id info-card" alt="Photo membre" />
+                <img src="@isset($cardviewpp){{ $cardviewpp }}@endisset" id="image-id info-card" alt="Photo membre" />
             </div>
             <div class="member-info" id="member-info info-card">
                 <div id="user_name info-card" class="name info-card" style="color:@isset($cardviewtextcouleur2) {{ $cardviewtextcouleur2 }} @endisset;">@isset($cardviewusername) {{ $cardviewusername }} @endisset</div>

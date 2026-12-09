@@ -8,6 +8,7 @@
     'resources/css/espace_utilisateur/mes_entites.scss',
     'resources/css/components/reseau-social.scss',
     'resources/css/components/entite.scss',
+    //'resources/css/entite/gestion.scss',
   ])
 @endpushonce
 
@@ -67,6 +68,25 @@
     </a>
   </section>
 
+    <!--<div class="conteneur_boutons" style="margin: 0 0 30px 0">
+
+        <a class="modif_option card" href="">
+            <i class="fa-solid fa-palette"></i>Personnalisation
+        </a>
+
+        <a class="modif_option card" href="">
+            <i class="fa-solid fa-globe"></i>Réseaux sociaux
+        </a>
+
+        <a class="modif_option card" href="">
+            <i class="fa-solid fa-comment"></i>Posts
+        </a>
+
+        <a class="modif_option card" href="">
+            <i class="fa-regular fa-calendar"></i>Évènements
+        </a>
+    </div>-->
+
 
   @if(count($entites_admin) > 0 || count($entites_membre) > 0)
     <section>
@@ -97,6 +117,18 @@
                 @foreach ($entites_membre as $entite)
                     <x-entite :asso="$entite" :destination="$entite->lien_relatif()" />
                 @endforeach
+        </div>
+      @endif
+
+
+      @if(count($user->userCards)>0)
+        <h2>Membre</h2>
+        <div class="entites-wrapper">
+            @foreach ($user->userCards as $userCard)
+                @include("components.card_view_user", [
+                    $userCard
+                ])
+            @endforeach
         </div>
       @endif
     </section>

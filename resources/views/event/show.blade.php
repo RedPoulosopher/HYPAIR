@@ -13,7 +13,7 @@
     $accent = $event->entite->color_1 ?: '#cc3345';
 
     // Date lisible : « samedi 14 mars 2026 » + horaires
-    $multiDay = $start && $end && !$start->isSameDay($end);
+    $multiDay = $start && $end && !$start->isSameDay((clone $end)->modify('-3 hours'));
 
     $isPast = ($end ?? $start)?->isPast();
     $isLive = $start && $end && now()->between($start, $end);

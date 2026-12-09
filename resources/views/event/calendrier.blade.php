@@ -230,11 +230,19 @@
                             <p>
                                 <em>Organisateur :</em>
                                 {{ $evenement['name'] ?? $evenement['entite_uid'] ?? '' }}
+
+                                @if ($evenement->entite_collab->isNotEmpty())
+                                        avec {{ $evenement->entite_collab->pluck('name')->join(', ', ' et ') }}
+                                @endif
                             </p>
 
                             <p>
                                 <em>Tags :</em>
-                                {{ $evenement['tags'] ?? '' }}
+                                 @if ($evenement->tags)
+                                    @foreach (explode(',', $evenement->tags) as $tag)
+                                        #{{ trim($tag) }}
+                                    @endforeach
+                                @endif
                             </p>
 
                             @if (!empty($evenement['lieu']))

@@ -139,4 +139,9 @@ class User extends Authenticatable
     {
         $this->notify(new NotificationResetPassword($token));
     }
+
+    public function userCards()
+    {
+        return $this->hasMany(UserCard::class, 'user_uid', 'uid');
+    }
 }

@@ -57,8 +57,15 @@ class CalendrierController extends Controller
 
         $evenements_publics = Event::index($annee, $mois)
             ->where(function ($query) {
-                $query->where('validation_status', ValidationStatusEvent::VALIDE)
-                    ->orWhere('validation_status', ValidationStatusEvent::ANNULE);
+                $query->where('validation_status', ValidationStatusEvent::VALIDE->name)
+                    ->orWhere('validation_status', ValidationStatusEvent::ANNULE->name)
+                    ->orwhere(function ($query) {
+                        if (Auth::check()){
+                            $user = Auth::user();
+                            $query->where('validation_status', ValidationStatusEvent::PROPOSITION->name)
+                                ->whereIn('entite_uid', $user->organizerWithinEntities->pluck('uid'));
+                        }
+                    });
             })
             ->where('published_at', '<', $now)
             ->get();

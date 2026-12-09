@@ -10,8 +10,7 @@
 
         @if (Auth::check() && count($comingEvents) > 0)
             @foreach ($comingEvents as $comingEvent)
-                <x-coming-event :event="$comingEvent" :title="$comingEvent->titre" :start="$comingEvent->temps_debut" :end="$comingEvent->temps_fin" :entite="$comingEvent->entite_nom"
-                    :uid="$comingEvent->uid" :slug="$comingEvent->slug" />
+                <x-coming-event :event="$comingEvent"/>
             @endforeach
             <a id="voir-plus" href="/calendrier">Voir plus</a>
         @elseif(Auth::check() )

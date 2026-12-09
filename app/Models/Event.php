@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ValidationStatusEvent;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -110,7 +111,9 @@ class Event extends Model
 
     public static function comingEvents(){
         return self::select('events.*', 'entites.name', 'entites.color_1', 'entites.color_2')
-            ->where("ended_at", ">=", now())->orderBy("started_at")->limit(5)
+            ->where('validation_status', ValidationStatusEvent::VALIDE->name)
+            ->where("ended_at", ">=", now())
+            ->where("ended_at", "<=", (clone now())->modify('+1 weeks'))->orderBy("started_at")->limit(5)
             ->join('entites', 'entites.uid', '=', 'events.entite_uid')->get();
     }
 }

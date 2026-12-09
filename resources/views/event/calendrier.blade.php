@@ -162,24 +162,20 @@
                         @php
                             $couleur = $evenement['color_1'] ?? '#8ecae6';
 
-                            $nonValide = in_array(
-                                $evenement['validation_status'] ?? '',
-                                [
-                                    'Proposition',
-                                    'Annulé',
-                                    'Déclaration déposée'
-                                ]
-                            );
+                            $nonValide = $evenement['validation_status']=='ANNULE';
+                            $proposition = $evenement['validation_status']=='PROPOSITION';
 
                             $uidPopup = 'popup-' . $evenement['uid'];
                         @endphp
 
                         <div
                             id="{{ $evenement['uid'] }}"
-                            class="evenement {{ $nonValide ? 'non_valide' : '' }}"
-                            @unless($nonValide)
-                                style="background-color: {{ $couleur }}"
+                            class="evenement {{ $nonValide || $proposition ? 'non_valide' : '' }}"
+                            style="
+                            @unless($proposition)
+                                background-color: {{ $couleur }}
                             @endunless
+                            "
                             data-popup="{{ $uidPopup }}"
                         >
                             {{ $evenement['title'] }}
@@ -274,8 +270,7 @@
                                 Détails
                             </a>
 
-                        </div>  $end_date   = ucwords(utf8_encode(strftime("%A %d %B", strtotime($end))));
-  $start_date = ucwords(utf8_encode(strftime("%A %d %B", strtotime($start))));
+                        </div>
 
                     </div>
 

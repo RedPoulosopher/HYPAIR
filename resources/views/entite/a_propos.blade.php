@@ -4,9 +4,9 @@
 
 @pushonce('styles')
     @vite([
-        'resources/css/entite/a_propos.scss',  
-        'resources/css/components/entite.scss',  
-        'resources/css/components/reseau-social.scss',  
+        'resources/css/entite/a_propos.scss',
+        'resources/css/components/entite.scss',
+        'resources/css/components/reseau-social.scss',
     ])
 @endpushonce
 @section('content')
@@ -49,13 +49,32 @@
                                     alt="Photo de profil de {{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}" />
                             </div>
                             <div class="info" style="text-align:center;">
-                                <span>{{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}</span>
+                                <span><b>{{ strtoupper($mandat_user->role->name) }}</b></span>
                                 <br>
-                                <span>{{ $mandat_user->user->label }}</span>
+                                <span>{{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}</span>
                             </div>
                         </div>
                     @endforeach
                 </div>
+                @foreach ([] as $a)
+                    <div class="membres grille-enfants">
+                        @foreach ($mandat as $mandat_user)
+                            <div>
+                                <div class="photo centre-element" title="Voir le profil"
+                                    onclick="afficher_info_membre('{{ $mandat_user->user->uid }}')">
+                                    <div class="cercle"></div>
+                                    <img class="ombre_petite" src="{{ $mandat_user->user->profilePicture?->url() }}"
+                                        alt="Photo de profil de {{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}" />
+                                </div>
+                                <div class="info" style="text-align:center;">
+                                    <span>{{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}</span>
+                                    <br>
+                                    <span>{{ $mandat_user->role->name }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endforeach
             @endif
 
             <div id="modal_info_membre">

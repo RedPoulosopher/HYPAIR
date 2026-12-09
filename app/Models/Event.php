@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
@@ -86,11 +87,30 @@ class Event extends Model
     public static function index($annee, $mois)
     {
         $mois_padding = str_pad($mois,2,'0',STR_PAD_LEFT);
-        $evenements_mois_courant =
-            self::select('events.*', 'entites.name', 'entites.color_1', 'entites.color_2')
-            ->where("started_at", ">=", $annee . '-' . $mois_padding . "-01 00:00:00")->where("started_at", "<=", $annee . '-' .  $mois_padding . "-31 23:59:59")
-            ->orWhere("ended_at", ">=", $annee . '-' . $mois_padding . "-01 00:00:00")->where("ended_at", "<=", $annee . '-' .  $mois_padding . "-31 23:59:59")
-            ->join('entites', 'entites.uid', '=', 'events.entite_uid');
-        return $evenements_mois_courant;
+        $dateDebut = $annee . '-' . $mois_padding . '-01 00:00:00';
+
+        $dateFin = Carbon::parse($dateDebut)->endOfMonth();
+
+        return self::select(
+                'events.*',
+                'entites.name',
+                'entites.color_1',
+                'entites.color_2'
+            )
+            ->join('entites', 'entites.uid', '=', 'events.entite_uid')
+            ->where(function ($query) use ($dateDebut, $dateFin) {
+                $query->whereBetween('started_at', [$dateDebut, $dateFin])
+                    ->orWhereBetween('ended_at', [$dateDebut, $dateFin])
+                    ->orWhere(function ($query) use ($dateDebut, $dateFin) {
+                        $query->where('started_at', '<', $dateDebut)
+                            ->where('ended_at', '>', $dateFin);
+                    });
+            });
+    }
+
+    public static function comingEvents(){
+        return self::select('events.*', 'entites.name', 'entites.color_1', 'entites.color_2')
+            ->where("ended_at", ">=", now())->orderBy("started_at")->limit(5)
+            ->join('entites', 'entites.uid', '=', 'events.entite_uid')->get();
     }
 }

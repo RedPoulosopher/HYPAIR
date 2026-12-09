@@ -274,7 +274,8 @@
                                 Détails
                             </a>
 
-                        </div>
+                        </div>  $end_date   = ucwords(utf8_encode(strftime("%A %d %B", strtotime($end))));
+  $start_date = ucwords(utf8_encode(strftime("%A %d %B", strtotime($start))));
 
                     </div>
 

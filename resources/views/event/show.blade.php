@@ -8,9 +8,10 @@
 @endpushonce
 
 @php
+    \Carbon\Carbon::setLocale('fr');
     $start = $event->started_at;
     $end = $event->ended_at;
-    $accent = $event->entite->color_1 ?: '#cc3345';
+    $accent = null ?: '#cc3345'; //$event->entite->color_1 
 
     // Date lisible : « samedi 14 mars 2026 » + horaires
     $multiDay = $start && $end && !$start->isSameDay((clone $end)->modify('-3 hours'));

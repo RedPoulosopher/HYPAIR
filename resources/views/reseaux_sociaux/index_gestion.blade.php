@@ -26,14 +26,14 @@
                 <div class="groupe card">
                     <label class="input_groupe">
                         <p class="titre">* Réseau social :</p>
-                        <select name="reseaux_sociaux_liste_id" id="reseaux_sociaux_liste" class="input" spellcheck="false" required select="{{old('reseaux_sociaux_liste_id') ?? ''}}">
+                        <select name="reseaux_sociaux_liste_id" id="reseaux_sociaux_liste" class="input" spellcheck="false" required>
                             <option selected disabled></option>
                             @foreach ($reseaux_sociaux_models as $reseau_social)
-                                <option value="{{ $reseau_social->id }}" placeholder="@isset($user){{ $reseau_social->placeholder_user }}@endisset @isset($entite){{ $reseau_social->placeholder_entite }}@endisset">{{ $reseau_social->nom }}</option>
+                                <option value="{{ $reseau_social->id }}" placeholder="@isset($user){{ $reseau_social->placeholder_user }}@endisset @isset($entite){{ $reseau_social->placeholder_entite }}@endisset"  @selected(old('reseaux_sociaux_liste_id') == $reseau_social->id)>{{ $reseau_social->nom }}</option>
                             @endforeach
                         </select>
                     </label>
-    
+
                     <label class="input_groupe">
                         <p class="titre">* Lien :</p>
                         <div style="display:flex; align-items:center;">
@@ -50,7 +50,7 @@
         <div class="section-content">
             <h2>Réseaux actuels:</h2>
 
-            @if(count($reseaux_sociaux_models) > 0)            
+            @if(count($reseaux_sociaux_models) > 0)
             <div class="table card">
                 <table id="index">
                     <thead>
@@ -80,7 +80,7 @@
 
 
 <script>
-    
+
 liste_reseau_social_liste_id = {}
 possible_supprimer = false
 

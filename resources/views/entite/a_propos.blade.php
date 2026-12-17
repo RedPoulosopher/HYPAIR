@@ -26,7 +26,7 @@
                 </div>
             @endif
             <div class="description">
-                {!! Str::markdown($entite->description ?? ($entite->short_description ?? '')) !!}
+                {!! Str::markdown($entite->description ?? '') !!}
             </div>
 
             @if(count($reseaux_sociaux) > 0)
@@ -39,8 +39,13 @@
 
             @if(count($mandat) > 0)
                 <h1 class="espace">Mandat</h1>
-                <div class="membres grille-enfants">
-                    @foreach ($mandat as $mandat_user)
+                @foreach ($mandat as $pole_uid => $mandats)
+                    <h3>
+                        {{ $mandats->first()->role?->pole?->name ?? '' }}
+                    </h3>
+
+                    <div class="membres grille-enfants">
+                    @foreach ($mandats as $mandat_user)
                         <div>
                             <div class="photo centre-element" title="Voir le profil"
                                 onclick="afficher_info_membre('{{ $mandat_user->user->uid }}')">
@@ -55,24 +60,6 @@
                             </div>
                         </div>
                     @endforeach
-                </div>
-                @foreach ([] as $a)
-                    <div class="membres grille-enfants">
-                        @foreach ($mandat as $mandat_user)
-                            <div>
-                                <div class="photo centre-element" title="Voir le profil"
-                                    onclick="afficher_info_membre('{{ $mandat_user->user->uid }}')">
-                                    <div class="cercle"></div>
-                                    <img class="ombre_petite" src="{{ $mandat_user->user->profilePicture?->url() }}"
-                                        alt="Photo de profil de {{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}" />
-                                </div>
-                                <div class="info" style="text-align:center;">
-                                    <span>{{ $mandat_user->user->prenom . ' ' . $mandat_user->user->nom }}</span>
-                                    <br>
-                                    <span>{{ $mandat_user->role->name }}</span>
-                                </div>
-                            </div>
-                        @endforeach
                     </div>
                 @endforeach
             @endif
@@ -82,7 +69,8 @@
                     <i class="fa-solid fa-xmark fa-xl"></i>
                 </span>
                 <div id="profil" class="card">
-                    @foreach ($mandat as $mandat_user)
+                    @foreach ($mandat as $pole_uid => $mandats)
+                        @foreach ($mandats as $mandat_user)
                         <div id="profil_{{ $mandat_user->user->uid }}" class="profil">
                             <div class="photo_profil">
                                 <img src="{{ $mandat_user->user->profilePicture?->url() }}" alt="Votre photo de profil" />
@@ -91,18 +79,15 @@
                                 <div id="user-info" style="{{ $mandat_user->user->bio ? '' : 'align-items:center' }}">
                                     <div id="prenoms">
                                         <h2>{{ $mandat_user->user->prenom }} {{ $mandat_user->user->nom }}</h2>
-                                        @if ($mandat_user->user->pronom !== '')
+                                        @if ($mandat_user->user->pronoms != '')
                                             <div class="separator">•</div>
-                                            <h3 class="pronoms">{{ $mandat_user->user->pronom }}</h3>
+                                            <h3 class="pronoms">{{ $mandat_user->user->pronoms }}</h3>
                                         @endif
                                     </div>
-                                    @if ($mandat_user->user->promo && count($mandat_user->user->campus) > 0)
+                                    @if (count($mandat_user->user->sites) > 0)
                                         <div id="promo-campus">
                                             <p><i
-                                                    class="fa-solid fa-graduation-cap"></i>{{ $mandat_user->user->promo }}
-                                            </p>
-                                            <p><i
-                                                    class="fa-solid fa-location-dot"></i>{{ ucwords(implode(', ', $mandat_user->user->campus->pluck('label')->toArray())) }}
+                                                    class="fa-solid fa-location-dot"></i>{{ ucwords(implode(', ', $mandat_user->user->sites->pluck('label')->toArray())) }}
                                             </p>
                                         </div>
                                     @endif
@@ -118,6 +103,7 @@
                                 </div>
                             </div>
                         </div>
+                        @endforeach
                     @endforeach
                 </div>
             </div>

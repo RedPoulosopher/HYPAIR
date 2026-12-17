@@ -26,9 +26,9 @@
           <div id="user-info">
             <div id="prenoms">
               <h2>{{$user->prenom}} {{$user->nom}}</h2>
-              @if ($user->pronom !== '')
+              @if ($user->pronoms != '')
                 <div class="separator">•</div>
-                <h3 class="pronoms">{{$user->pronom}}</h3>
+                <h3 class="pronoms">{{$user->pronoms}}</h3>
               @endif
             </div>
             @if(count($user->sites) > 0)

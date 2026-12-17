@@ -42,6 +42,10 @@
                     <i class="fa-solid fa-crown"></i>Gérer les entités
                 </a>
 
+                <a class="modif_option card" href="dashboard/acces">
+                    <i class="fa-solid fa-key"></i>Gestion des accès
+                </a>
+
                 <a class="modif_option card" href="{{ route('index_roles',[$entite->uid]) }}">
                     <i class="fa-solid fa-user-shield"></i>Rôles & permissions
                 </a>
@@ -74,10 +78,6 @@
                     <i class="fa-solid fa-folder"></i>Fichiers
                 </a>
 
-                <a class="modif_option card" href="dashboard/peertube">
-                    <i class="fa-solid fa-video"></i>PeerTube
-                </a>
-
                 <a class="modif_option card" href="dashboard/photos">
                     <i class="fa-solid fa-image"></i>Photos
                 </a>
@@ -90,14 +90,6 @@
                     <i class="fa-solid fa-trophy"></i>Gestion des tournois
                 </a>
 
-                <a class="modif_option card" href="dashboard/dm">
-                    <i class="fa-solid fa-envelope"></i>Messages privés
-                </a>
-
-                <a class="modif_option card" href="dashboard/acces">
-                    <i class="fa-solid fa-key"></i>Gestion des accès
-                </a>
-                
                 <a class="modif_option card" href="dashboard/campagnes">
                     <i class="fa-solid fa-bullhorn"></i>Campagnes
                 </a>
@@ -123,7 +115,7 @@
                         <a class="modif_option card" href="logotype"><i class="fa-solid fa-eye"></i>Modifier le logo</a>
                         <a class="modif_option card" href="couleur"><i class="fa-solid fa-palette"></i>Modifier les couleurs</a>
                     @endif
-                    
+
                     @if ($entite['type'] == EntiteType::Bureau && AutorisationGestion::gestion('gerer_entite'))
                         <a class="modif_option card" href="../entites/gestion"><i class="fa-solid fa-crown"></i>Gérer les entités</a>
                     @endif

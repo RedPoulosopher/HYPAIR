@@ -122,7 +122,7 @@ class FileService
 
     public static function validation_img(?UploadedFile $image){
         $validation = [
-            'logo' => ['required','image','dimensions:min_width=256,min_height=256','max:10000']
+            'logo' => ['required','image','dimensions:min_width=128,min_height=128','max:10000']
         ];
         $messages_custom = [
             'logo.dimensions' => 'L\'image doit faire au minimum 256px en largeur et en hauteur.',

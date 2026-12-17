@@ -25,7 +25,7 @@ class UserController extends Controller
             $user["chemin_photo_de_profil"] = $user->profilePicture?->url();
             $reseaux_sociaux = $user->reseauxSociaux()->get();
             //Get entites
-            $entites_admin = $user->organizerWithinEntities;
+            $entites_admin = $user->organizerWithinEntities()->distinct()->get();
             $entites_membre = [];//$user->membres_actuel;
 
             return view('espace_utilisateur.home', ['user'=>$user, 'reseaux_sociaux'=>$reseaux_sociaux, 'entites_admin'=>$entites_admin ,'entites_membre'=>$entites_membre]);

@@ -42,10 +42,13 @@
                         </label>
                         <label class="input_groupe">
                             <p class="titre">Pôle :</p>
-                            <select name="pole_uid" class="input" spellcheck="false" select="{{ $role->pole_uid ?? old('pole_uid') ?? '' }}">
+                            <select name="pole_uid" class="input" spellcheck="false">
                                 <option value="">Sans Pôle</option>
                                 @foreach ($poles as $pole)
-                                    <option value="{{ $pole->uid }}">{{ $pole->name }}</option>
+                                    <option value="{{ $pole->uid }}"
+                                        @selected(old('pole_uid', $role->pole_uid ?? '') == $pole->uid)>
+                                        {{ $pole->name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </label>
@@ -66,31 +69,33 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($perms as $perm)
-                                        <tr class="ligne_membre">
-                                        <td>{{ $perm->label() }}</td>
+                                        @if($perm->value!=App\Enums\Permission::SUPER_ADMIN->value)
+                                            <tr class="ligne_membre">
+                                                <td>{{ $perm->label() }}</td>
 
-                                        <td>
-                                            <span class="role">
-                                                {{ $perm->name }} ({{ $perm->value }})
-                                            </span>
-                                        </td>
+                                                <td>
+                                                    <span class="role">
+                                                        {{ $perm->name }} ({{ $perm->value }})
+                                                    </span>
+                                                </td>
 
-                                        <td class="text-center">
-                                            <label class="checkbox-wrapper">
-                                                <input
-                                                    type="checkbox"
-                                                    name="perms[]"
-                                                    value="{{ $perm->value }}"
-                                                    class="checkbox-permission"
-                                                    @checked(
-                                                        old('perms')
-                                                        ? in_array($perm->value, old('perms'))
-                                                        : (isset($role) && $role->permissions->contains('perm', $perm->value)))
-                                                >
-                                                <span class="checkbox-custom"></span>
-                                            </label>
-                                        </td>
-                                    </tr>
+                                                <td class="text-center">
+                                                    <label class="checkbox-wrapper">
+                                                        <input
+                                                            type="checkbox"
+                                                            name="perms[]"
+                                                            value="{{ $perm->value }}"
+                                                            class="checkbox-permission"
+                                                            @checked(
+                                                                old('perms')
+                                                                ? in_array($perm->value, old('perms'))
+                                                                : (isset($role) && $role->permissions->contains('perm', $perm->value)))
+                                                        >
+                                                        <span class="checkbox-custom"></span>
+                                                    </label>
+                                                </td>
+                                            </tr>
+                                        @endif
                                     @endforeach
                                 </tbody>
                             </table>

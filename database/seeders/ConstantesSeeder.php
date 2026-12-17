@@ -24,6 +24,12 @@ class ConstantesSeeder extends Seeder
 
         $reseaux_sociaux = [
             [
+                'nom' => 'Site Web',
+                'color' => '#444444',
+                'font_color' => '#FFFFFF',
+                'placeholder_entite' => 'https://{nom de domaine}/',
+                'placeholder_user' => 'https://{nom de domaine}/',
+            ],[
                 'nom' => 'Facebook',
                 'color' => '#1877F2',
                 'font_color' => '#FFFFFF',
@@ -141,6 +147,30 @@ class ConstantesSeeder extends Seeder
                 'font_color' => '#FFFFFF',
                 'placeholder_entite' => 'https://mastodon.social/@{account}',
                 'placeholder_user' => 'https://mastodon.social/@{username}',
+            ],[
+                'nom' => 'Plus',
+                'color' => '#444444',
+                'font_color' => '#FFFFFF',
+                'placeholder_entite' => '...',
+                'placeholder_user' => '...',
+            ],[
+                'nom' => 'Plus_1',
+                'color' => '#444444',
+                'font_color' => '#FFFFFF',
+                'placeholder_entite' => '...',
+                'placeholder_user' => '...',
+            ],[
+                'nom' => 'Plus_2',
+                'color' => '#444444',
+                'font_color' => '#FFFFFF',
+                'placeholder_entite' => '...',
+                'placeholder_user' => '...',
+            ],[
+                'nom' => 'Plus_3',
+                'color' => '#444444',
+                'font_color' => '#FFFFFF',
+                'placeholder_entite' => '...',
+                'placeholder_user' => '...',
             ],
         ];
 

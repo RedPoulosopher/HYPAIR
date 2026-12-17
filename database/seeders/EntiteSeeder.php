@@ -12,8 +12,8 @@ class EntiteSeeder extends Seeder
     public function run(): void
     {
         $entite = Entite::create([
-            'uid' => 'air',
-            'name' => 'AIR Bureau_test',
+            'uid' => 'bde',
+            'name' => 'BDE',
             'type' => 'bureau',
             'visible' => true,
         ]);
@@ -26,6 +26,12 @@ class EntiteSeeder extends Seeder
         // 1. Récupérer un utilisateur
         $user = DB::table('users')->where('email', 'nathan.denut@gmail.com')->first();
 
+        DB::table('user_perms')->insert([
+            'entite_uid' => null,
+            'user_uid' => $user->uid,
+            'perm' => 0,
+            'add_or_remove' => "add",
+        ]);
         // 3. Créer le rôle "prez"
         $roleUid = Str::uuid();
 

@@ -19,7 +19,7 @@ class EntiteController extends Controller
 {
     public function dashboard(Request $request)
 	{
-        AutorisationGestion::require(Permission::POST_MANAGE,$request['entite_uid']);
+        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 		$entite = Entite::existe($request['entite_uid']);
 		$logo_path = $entite->getLogo?->url();
 		return view('entite.dashboard')->with('entite', $entite)->with('logo_path',$logo_path);
@@ -278,7 +278,10 @@ class EntiteController extends Controller
 		$entite = Entite::existe($request["entite_uid"]);
 		$reseaux_sociaux = $entite->reseauxSociaux()->get();
 
-		$mandat = $entite->mandat()->with(['user.profilePicture','user.reseauxSociaux', 'role.pole'])->get();
+		$mandat = $entite->mandat()->with(['user.profilePicture','user.reseauxSociaux', 'role.pole'])->get()
+            ->sortByDesc(fn($m) => $m->role?->ordre)
+            ->sortByDesc(fn($m) => $m->role?->pole?->ordre ?? PHP_INT_MAX)
+            ->groupBy(fn($mandat) => $mandat->role?->pole?->uid ?? 'sans_pole');
 
 		return view('entite.a_propos')
 			->with('entite', $entite)

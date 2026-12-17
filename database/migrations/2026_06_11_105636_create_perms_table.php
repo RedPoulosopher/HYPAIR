@@ -41,12 +41,13 @@ return new class extends Migration
             $table->primary(['entite_uid','user_uid','role_uid']);
         });
         Schema::create('user_perms', function (Blueprint $table) {
-            $table->foreignUuid('entite_uid')->constrained('entites', 'uid')->onDelete('cascade');
+            $table->id();
+            $table->foreignUuid('entite_uid')->nullable()->constrained('entites', 'uid')->onDelete('cascade');
             $table->foreignUuid('user_uid')->constrained('users', 'uid')->onDelete('cascade');
             $table->integer('perm');
             $table->string('add_or_remove');
             $table->timestamps();
-            $table->primary(['entite_uid','user_uid','perm']);
+            $table->unique(['entite_uid','user_uid','perm']);
         });
     }
 

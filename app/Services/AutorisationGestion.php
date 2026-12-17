@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\Permission;
-use App\Enums\PermissionEntite;
 use App\Models\Entite;
 use App\Models\FilesRegistre;
 use Illuminate\Support\Facades\Auth;
@@ -16,13 +15,6 @@ class AutorisationGestion
      */
     public static function can($perm, string $entite_uid): bool
     {
-        $entitePerm = DB::table('entites_perms')
-            ->where('entite_uid', $entite_uid)
-            ->where('perm', 0)
-            ->exists();
-        //if(!$entitePerm) return False;
-
-
         $user = Auth::user();
 
         if (!$user) {
@@ -38,20 +30,13 @@ class AutorisationGestion
         */
 
         $override = DB::table('user_perms')
+            ->where('entite_uid', null)
             ->where('user_uid', $user_uid)
             ->where('perm','=', Permission::SUPER_ADMIN)
             ->first();
 
         if ($override) {
             if($override->add_or_remove === 'add'){
-                return true;
-            }
-        }else{
-            if(DB::table('roles')
-                ->join('perm_role_list', 'roles.role_uid', '=', 'perm_role_list.role_uid')
-                ->where('roles.user_uid', $user_uid)
-                ->where('perm_role_list.perm', Permission::SUPER_ADMIN)
-                ->exists()){
                 return true;
             }
         }

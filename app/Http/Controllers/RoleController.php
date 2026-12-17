@@ -24,19 +24,23 @@ class RoleController extends Controller
 
         AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
 
-        $list_roles = RoleList::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->with(['permissions', 'pole'])->orderBy('ordre')->get();
-        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre')->get();
+        $list_roles = RoleList::where(function ($query) use ($entite) {
+            $query->whereNull('create_by')
+                ->orWhere('create_by', $entite->uid);
+        })
+        ->with(['permissions', 'pole'])
+        ->orderBy('ordre', 'desc')
+        ->get()
+        ->sortByDesc(fn($role) => $role->pole?->ordre ?? PHP_INT_MAX)
+        ->values();
 
         $roles = Role::where("entite_uid", "=", $entite->uid)->with(['user', 'role.pole'])->get()
-            ->sortBy([
-                fn ($r) => $r->role->pole->ordre ?? -10000,
-                fn ($r) => $r->role->ordre ?? 0,
-            ])
+            ->sortByDesc(fn ($r) => $r->role->ordre ?? 0)
+            ->sortByDesc(fn ($r) => $r->role->pole?->ordre ?? PHP_INT_MAX)
             ->values();
         $listUsers = User::all();
         return view('role.index_admin', [
             "list_roles" => $list_roles,
-            "list_poles" => $list_poles,
 
             "roles" => $roles,
             "listUsers" => $listUsers,
@@ -50,12 +54,18 @@ class RoleController extends Controller
 
         AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
 
-        $list_roles = RoleList::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->with(['permissions', 'pole'])->orderBy('ordre')->get();
-        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre')->get();
+        $list_roles = RoleList::where(function ($query) use ($entite) {
+            $query->whereNull('create_by')
+                ->orWhere('create_by', $entite->uid);
+        })
+        ->with(['permissions', 'pole'])
+        ->orderBy('ordre', 'desc')
+        ->get()
+        ->sortByDesc(fn($role) => $role->pole?->ordre ?? PHP_INT_MAX)
+        ->values();
 
         return view('role.role.index', [
             "list_roles" => $list_roles,
-            "list_poles" => $list_poles,
             "entite" => $entite
         ]);
     }
@@ -64,7 +74,8 @@ class RoleController extends Controller
     {
         $entite = Entite::existe($request['entite_uid']);
         AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
-        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre')->get();
+        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre','desc')->get();
+;
 
         return view('role.pole.index', [
             "list_poles" => $list_poles,
@@ -84,7 +95,7 @@ class RoleController extends Controller
             'user_uid' => 'required|exists:users,uid',
             'role_uid' => 'required|exists:roles_list,uid',
         ]);
-        
+
         $user = User::where('uid', $request['user_uid'])->first();
         if (!$user) {
             return back()->withErrors(["msg" => "L'uid fourni ne correspond à aucun utilisateur."]);
@@ -96,8 +107,8 @@ class RoleController extends Controller
                 $q->whereNull('create_by')->orWhere('create_by', $entite->uid);
             })
             ->first();
-        
-        
+
+
         if($request['type']=="supp"){
             Role::where('entite_uid', $entite->uid)
                 ->where('user_uid', $user->uid)
@@ -170,7 +181,7 @@ class RoleController extends Controller
     {
         $entite = Entite::existe($request['entite_uid']);
         AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
-        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre')->get();
+        $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre','desc')->get();
         return view('role.role.formulaire', ["perms" => Permission::cases(), "poles" => $list_poles,"entite" => $entite]);
     }
 

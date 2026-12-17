@@ -80,11 +80,17 @@
                         @endif
                         >
                             <p class="titre">* Ratachement :</p>
-                            <select name="parent_uid" class="input" spellcheck="false" required
-                                select="{{ old('parent_uid') ?? ($entite_parant_uid ?? '') }}">
-                                <option selected value="independant">Independant</option>
+                            <select name="parent_uid" class="input" spellcheck="false" required>
+                                <option value="independant"
+                                    @selected(old('parent_uid', $entite_parant_uid ?? 'independant') == 'independant')>
+                                    Indépendant
+                                </option>
+
                                 @foreach ($entites as $entite_)
-                                    <option value="{{ $entite_->uid }}">{{  $entite_->name }}</option>
+                                    <option value="{{ $entite_->uid }}"
+                                        @selected(old('parent_uid', $entite_parant_uid ?? '') == $entite_->uid)>
+                                        {{ $entite_->name }}
+                                    </option>
                                 @endforeach
                             </select>
                         </label>
@@ -93,11 +99,17 @@
                         @if ($creation)
                             <label class="input_groupe">
                                 <p class="titre">* Type :</p>
-                                <select name="type" class="input" spellcheck="false" required
-                                    select="{{ old('type') ?? ($entite->type ?? '') }}">
-                                    <option selected disabled="disabled"></option>
+
+                                <select name="type" class="input" spellcheck="false" required>
+                                    <option value="" disabled
+                                        @selected(old('type', $entite->type ?? '') == '')>
+                                    </option>
+
                                     @foreach ($entite_types as $case)
-                                        <option value="{{ $case->value }}">{{  $case->name }}</option>
+                                        <option value="{{ $case->value }}"
+                                            @selected(old('type', $entite->type ?? '') == $case->value)>
+                                            {{ $case->name }}
+                                        </option>
                                     @endforeach
                                 </select>
                             </label>
@@ -109,10 +121,10 @@
                         <x-image_file :nameGrpFile="'Logo'" :alea="'logo'" :urlImg="isset($entite) ? ($entite->getLogo?->url() ?? '') : ''"/>
 
 
-						<label class="input_groupe">
-							<p class="titre">Description courte :</p>
+						<!--<label class="input_groupe">
+							<p class="titre">Description courte:</p>
 							<textarea name="short_description" class="input" rows="6">{{old('short_description') ?? $entite->short_description ?? ''}}</textarea>
-						</label>
+						</label>-->
 
 						<label class="input_groupe">
 							<p class="titre">Description :</p>

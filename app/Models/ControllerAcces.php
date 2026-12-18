@@ -47,7 +47,6 @@ class ControllerAcces extends Model
             'uid'
         )
             ->withPivot([
-                'entite_uid',
                 'add_by_user',
             ])
             ->withTimestamps();

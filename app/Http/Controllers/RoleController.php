@@ -38,7 +38,8 @@ class RoleController extends Controller
             ->sortByDesc(fn ($r) => $r->role->ordre ?? 0)
             ->sortByDesc(fn ($r) => $r->role->pole?->ordre ?? PHP_INT_MAX)
             ->values();
-        $listUsers = User::all();
+
+        $listUsers = User::orderBy('prenom')->orderBy('nom')->get();
         return view('role.index_admin', [
             "list_roles" => $list_roles,
 

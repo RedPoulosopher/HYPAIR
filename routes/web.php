@@ -60,12 +60,15 @@ Route::prefix('/admin_dashboard')->group(function(){
     Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
     Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
 
-    Route::get('/acces',[ControllerAccesController::class,"index"])->name("controller-acces.index");
+    Route::get('/acces',[ControllerAccesController::class,"index_su"])->name("controller-acces.index");
     Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");
     Route::post('/acces/create',[ControllerAccesController::class,"store"]);
     Route::get('/acces/edit/{controller}',[ControllerAccesController::class,"edit"])->name("controller-acces.edit");
     Route::post('/acces/edit/{controller}',[ControllerAccesController::class,"update"]);
-    Route::post('/acces/delete/{controller}',[ControllerAccesController::class,"delete"])->name("controller-acces.delete");
+    Route::delete('/acces/delete/{controller}',[ControllerAccesController::class,"destroy"])->name("controller-acces.delete");
+    Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('controller-acces.users');
+    Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('controller-acces.users.add');
+    Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('controller-acces.users.remove');
 });
 
 Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
@@ -123,6 +126,11 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
     Route::get('/adherants/{card_uid}', [CardController::class,'list_adherants'])->name('list_users_card');
     Route::post('/adherants/{card_uid}', [CardController::class,'list_adherants_add']);
     Route::post('/adherants/{card_uid}/delete', [CardController::class,'list_adherants_del'])->name('del_user_card');
+
+    Route::get('/acces', [ControllerAccesController::class, 'index'])->name('entite.controller-acces.index');
+    Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('entite.controller-acces.users');
+    Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('entite.controller-acces.users.add');
+    Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('entite.controller-acces.users.remove');
 });
 
 

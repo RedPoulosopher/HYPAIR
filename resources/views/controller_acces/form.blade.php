@@ -29,14 +29,10 @@
 
     <form method="POST"
           action="{{ isset($controller)
-                ? ""
+                ? route('controller-acces.edit',$controller->id)
                 : route('controller-acces.create') }}">
 
         @csrf
-
-        @isset($controller)
-            @method('PUT')
-        @endisset
 
         <div class="groupe card">
 

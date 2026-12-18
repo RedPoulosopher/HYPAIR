@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('token')->unique();
+            $table->boolean('manuel')->default(false);
             $table->timestamps();
         });
 
@@ -51,10 +52,6 @@ return new class extends Migration
                 ->constrained('controller_acces')
                 ->onDelete('cascade');
 
-            $table->foreignUuid('entite_uid')
-                ->constrained('entites', 'uid')
-                ->onDelete('cascade');
-
             $table->foreignUuid('user_uid')
                 ->constrained('users', 'uid')
                 ->onDelete('cascade');
@@ -66,7 +63,7 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->unique(['controller_id', 'entite_uid', 'user_uid']);
+            $table->unique(['controller_id', 'user_uid']);
         });
     }
 

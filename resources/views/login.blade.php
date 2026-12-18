@@ -76,6 +76,10 @@
                 <a href="{{ route('register') }}" class="couleur">
                     Créer un compte
                 </a>
+                <br>
+                <a href="{{ route('accueil') }}" class="couleur">
+                    Revenir au site
+                </a>
             </p>
 
         </section>

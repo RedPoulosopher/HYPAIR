@@ -40,6 +40,7 @@ class User extends Authenticatable
         'pronoms',
         'email',
         'bio',
+        'address',
         'num_tel',
         'uid_carte_etu',
         'lang_pref',

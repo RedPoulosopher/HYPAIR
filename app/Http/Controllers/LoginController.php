@@ -67,6 +67,7 @@ class LoginController extends Controller
             'pronoms' => 'nullable|string|max:100',
             'date_naissance' => 'nullable|date',
             'email' => 'required|string|email|max:255|unique:users,email|ends_with:@etu.imt-nord-europe.fr',
+            'address' => 'nullable|string|max:255',
             'num_tel' => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
             'accept_cgu' => 'required|accepted',
@@ -80,6 +81,7 @@ class LoginController extends Controller
             'pronoms' => $validated['pronoms'] ?? null,
             'date_naissance' => $validated['date_naissance'] ?? null,
             'email' => $validated['email'],
+            'address' => $validated['address'] ?? null,
             'num_tel' => $validated['num_tel'] ?? null,
             'password' => Hash::make($validated['password']),
         ]);

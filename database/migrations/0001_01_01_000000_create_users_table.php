@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('pronoms')->nullable();
             $table->string('email')->unique();
             $table->text('bio')->nullable();
+            $table->string('address')->nullable();
             $table->string('num_tel')->nullable();
             $table->string('uid_carte_etu')->nullable();
             $table->date('date_naissance')->nullable();

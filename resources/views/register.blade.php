@@ -49,7 +49,7 @@
 
                     <label class="input_groupe">
                         <p class="titre">Autres prénoms :</p>
-                        <input type="text" name="prenoms" class="input"
+                        <input type="text" name="prenoms" class="input" autocomplete="off"
                             value="{{ old('prenoms') }}" />
                     </label>
 
@@ -84,6 +84,14 @@
                         <input type="tel" name="num_tel" class="input"
                             autocomplete="tel"
                             value="{{ old('num_tel') }}" />
+                    </label>
+
+                    <label class="input_groupe">
+                        <p class="titre">Mon adresse :</p>
+                        <p class="description">écrie ta résidence et ton numéro de chambre</p>
+                        <input type="text" name="address" class="input"
+                            autocomplete="off"
+                            value="{{ old('address') }}" />
                     </label>
                 </div>
 

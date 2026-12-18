@@ -3,26 +3,13 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Site;
 use Illuminate\Support\Facades\DB;
 
-class ConstantesSeeder extends Seeder
+class ReseauxSociauxSeeder extends Seeder
 {
     public function run(): void
     {
-        $sites = [
-            ['label' => 'Douai'],
-            ['label' => "Villeneuve-d'Ascq"],
-            ['label' => 'Dunkerque'],
-            ['label' => 'Valenciennes'],
-            ['label' => 'Alençon'],
-        ];
-
-        foreach ($sites as $site) {
-            Site::firstOrCreate($site);
-        }
-
-        $reseaux_sociaux = [
+        $reseaux = [
             [
                 'nom' => 'Site Web',
                 'color' => '#444444',
@@ -174,14 +161,11 @@ class ConstantesSeeder extends Seeder
             ],
         ];
 
-        foreach ($reseaux_sociaux as $reseau_social) {
-            $exists = DB::table('reseaux_sociaux')
-                ->where('nom', $reseau_social['nom'])
-                ->exists();
-
-            if (!$exists) {
-                DB::table('reseaux_sociaux')->insert($reseau_social);
-            }
+        foreach ($reseaux as $reseau) {
+            DB::table('reseaux_sociaux')->updateOrInsert(
+                ['nom' => $reseau['nom']],
+                $reseau
+            );
         }
     }
 }

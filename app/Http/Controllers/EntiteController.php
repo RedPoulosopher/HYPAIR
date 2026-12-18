@@ -125,7 +125,7 @@ class EntiteController extends Controller
 
 			'founded_year' => ['filled', 'numeric'],
 			'email' => ['nullable', 'max:191', 'email:rfc'],
-			'alias' => ['nullable', 'max:191', 'email:rfc'],
+			'alias' => ['nullable', 'max:191'], //,'email:rfc'],
 			'tags' => ['filled', 'max:300'],
 			'visible' => ['nullable', 'boolean'],
 			'visible_public' => ['nullable', 'boolean'],

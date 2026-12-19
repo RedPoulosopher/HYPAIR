@@ -211,13 +211,38 @@ class EntiteController extends Controller
 			->with('entite',$entite);
 	}
 
-	public function delete(Request $request) //réservé à l'AIR et aux bureaux
+    public function ordre(Request $request) //réservé à l'AIR et aux bureaux
 	{
-        AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
-		$asso_gerante = Entite::existe($request["entite_uid"]);
+		$asso_gerante = Entite::find($request["entite_uid"]);
+        if($asso_gerante){
+            AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
+        }else{
+            AutorisationGestion::isSU();
+        }
 		$entite = Entite::existe($request["supp_uid"]);
 
-		if($asso_gerante->uid == $entite->parent_uid){
+        $validator = Validator::make($request->all(), [
+			'ordre' => ['filled', 'numeric']
+		]);
+
+		if(!$asso_gerante || $asso_gerante->uid == $entite->parent_uid){
+			$entite->display_ordre = $request["ordre"];
+            $entite->save();
+		}
+		return redirect()->back();
+	}
+
+	public function delete(Request $request) //réservé à l'AIR et aux bureaux
+	{
+		$asso_gerante = Entite::find($request["entite_uid"]);
+        if($asso_gerante){
+            AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
+        }else{
+            AutorisationGestion::isSU();
+        }
+		$entite = Entite::existe($request["supp_uid"]);
+
+		if(!$asso_gerante || $asso_gerante->uid == $entite->parent_uid){
 			$entite->delete();
 		}
 		return redirect()->back();
@@ -236,27 +261,27 @@ class EntiteController extends Controller
             return redirect('/entites/1');
         }
 		$site = Site::where("id",$request["site"])->firstOrFail();
-		$entites_independantes = $site->entites->where("parent_uid","=",null)->where("parent_uid","!=",null)->where("visible","=",1);
-        if (!Auth::check()) $entites_independantes = $entites_independantes->where("visible_public","=",1);
-		$bureaux = Entite::where("type","=",EntiteType::Bureau->value)->get();
-		//$entites_dependantes = $site->entites->where("parent_uid","!=",null);
+		$entites_independantes = $site->entites->where("parent_uid","=",null)->where("visible","=",1)
+        ->filter(function ($entite) {return $entite->getEntitesDependants()->get()->isEmpty();});
 
-		$len_bureaux = count($bureaux);
+        if (!Auth::check()) $entites_independantes = $entites_independantes->where("visible_public","=",1);
+		$bureaux = Entite::where("type","=",EntiteType::Bureau->value)->orderBy("display_ordre","desc")->get();
+
 		$clubs_comites = array();
-		for ($i=0; $i < $len_bureaux; $i++) {
-			$test=true;
-			foreach($bureaux[$i]->getEntitesDependants as $entity) {
+		for ($i=count($bureaux)-1; $i >= 0; $i--) {
+			$absent_du_site=true;
+			foreach($bureaux[$i]->getEntitesDependants->where("type","!=",EntiteType::Liste->value) as $entity) {
 				if($entity->sites->contains('id', $site->id)){
-					$test=false;
+					$absent_du_site=false;
 					break;
 				}
 			}
-			if($test && !$bureaux[$i]->sites->contains('id', $site->id)){
+			if($absent_du_site){
 				unset($bureaux[$i]);
 			}else{
-				$clubs_comites[$bureaux[$i]->uid] = $bureaux[$i]->getEntitesDependants()->whereHas('sites', function ($query) use ($site) {
+				$clubs_comites[$bureaux[$i]->uid] = $bureaux[$i]->getEntitesDependants()->where("type","!=",EntiteType::Liste->value)->whereHas('sites', function ($query) use ($site) {
 					$query->where('id', $site->id);
-				})->where("visible","=",1);
+				})->orderBy("display_ordre","desc")->where("visible","=",1);
                 if (!Auth::check()) $clubs_comites[$bureaux[$i]->uid] =  $clubs_comites[$bureaux[$i]->uid]->where("visible_public","=",1);
                 $clubs_comites[$bureaux[$i]->uid] = $clubs_comites[$bureaux[$i]->uid]->get();
 			}
@@ -325,6 +350,7 @@ class EntiteController extends Controller
                 $entites_dependantes=$entites_dependantes->where("type",EntiteType::Liste->value);
                 break;
         }
+
         return view(
             'entite.index_admin',
             [

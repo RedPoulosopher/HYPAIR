@@ -59,6 +59,9 @@ Route::prefix('/admin_dashboard')->group(function(){
     Route::get('/',[UserController::class,"index_su"])->name("index_SU");
     Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
     Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
+    Route::post('/entites/create_new_entite',[EntiteController::class,'store']);
+    Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('su.delete_entite');
+    Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('su.ordre_entite');
 
     Route::get('/acces',[ControllerAccesController::class,"index_su"])->name("controller-acces.index");
     Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");
@@ -81,6 +84,7 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
     Route::get('/entites/create',[EntiteController::class,'create'])->name('create_entite');
     Route::post('/entites/create',[EntiteController::class,'store']);
     Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('delete_entite');
+    Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('ordre_entite');
 
     Route::get('/reseau_social',[ReseauSocialController::class,'create'])->name('reseau_social_create');
     Route::post('/reseau_social',[ReseauSocialController::class,'store']);

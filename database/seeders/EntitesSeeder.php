@@ -47,7 +47,7 @@ class EntitesSeeder extends Seeder
                 'email' => 'bde@example.test',
                 'alias' => 'BDE',
                 'tags' => 'bureau,etudiants,evenements',
-                'display_ordre' => 1,
+                'display_ordre' => 10,
             ],
             [
                 'uid' => self::ENTITES['bds'],
@@ -61,7 +61,7 @@ class EntitesSeeder extends Seeder
                 'email' => 'bds@example.test',
                 'alias' => 'BDS',
                 'tags' => 'sport,competition,bureau',
-                'display_ordre' => 2,
+                'display_ordre' => 9,
             ],
             [
                 'uid' => self::ENTITES['bda'],
@@ -75,7 +75,7 @@ class EntitesSeeder extends Seeder
                 'email' => 'bda@example.test',
                 'alias' => 'BDA',
                 'tags' => 'art,culture,bureau',
-                'display_ordre' => 3,
+                'display_ordre' => 8,
             ],
             [
                 'uid' => self::ENTITES['bdh'],
@@ -89,13 +89,13 @@ class EntitesSeeder extends Seeder
                 'email' => 'bdh@example.test',
                 'alias' => 'BDH',
                 'tags' => 'humanitaire,solidarite,bureau',
-                'display_ordre' => 4,
+                'display_ordre' => 7,
             ],
 
             [
                 'uid' => self::ENTITES['air'],
                 'name' => 'Association Informatique et Réseaux',
-                'type' => 'association',
+                'type' => 'club',
                 'short_description' => 'Une association dédiée à l informatique.',
                 'description' => 'L AIR rassemble les passionnés de programmation, de réseaux et de nouvelles technologies.',
                 'founded_year' => 2016,
@@ -120,7 +120,7 @@ class EntitesSeeder extends Seeder
                 'alias' => 'ROBOT',
                 'tags' => 'robotique,electronique,programmation',
                 'display_ordre' => 2,
-                'parent_uid' => self::ENTITES['air'],
+                'parent_uid' => self::ENTITES['bde'],
             ],
             [
                 'uid' => self::ENTITES['musique'],
@@ -155,7 +155,7 @@ class EntitesSeeder extends Seeder
             [
                 'uid' => self::ENTITES['solidarite'],
                 'name' => 'Solidarité Étudiante',
-                'type' => 'association',
+                'type' => 'club',
                 'short_description' => 'Aider et accompagner les étudiants.',
                 'description' => 'Association fictive proposant des collectes et des actions solidaires.',
                 'founded_year' => 2020,
@@ -170,7 +170,7 @@ class EntitesSeeder extends Seeder
             [
                 'uid' => self::ENTITES['esport'],
                 'name' => 'Association Esport',
-                'type' => 'association',
+                'type' => 'club',
                 'short_description' => 'Le jeu vidéo en compétition.',
                 'description' => 'Organisation de tournois et de rencontres autour du jeu vidéo.',
                 'founded_year' => 2021,
@@ -180,7 +180,7 @@ class EntitesSeeder extends Seeder
                 'alias' => 'ESPORT',
                 'tags' => 'esport,jeux,competition',
                 'display_ordre' => 2,
-                'parent_uid' => self::ENTITES['bde'],
+                'parent_uid' => self::ENTITES['bds'],
             ],
             [
                 'uid' => self::ENTITES['liste_bde'],

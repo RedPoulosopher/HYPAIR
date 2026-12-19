@@ -10,7 +10,7 @@
     <main id="main-content">
         <x-switch-campus :campus="$site" />
         <section>
-            @if (count($bureaux) > 0)
+            @if (count($bureaux) > 0 || count($entites_independantes) > 0)
                 @foreach ($bureaux as $bureau)
                     @if (!$bureau->hidden)
                         <h1>Entités du {{ $bureau->name }}</h1>
@@ -18,9 +18,9 @@
                         @if($bureau->sites->contains('id', $site->id))
                             <div class="liste_comite_club">
                                 <x-entite :asso="$bureau" :destination="$bureau->lien_relatif()" />
-                            </div>        
+                            </div>
                         @endif
-                    
+
                         {{-- Comités du bureau--}}
                         @if(count($clubs_comites[$bureau->uid]) > 0)
                             <div class="liste_comite_club">

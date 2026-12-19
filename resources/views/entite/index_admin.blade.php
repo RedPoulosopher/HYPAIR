@@ -238,13 +238,10 @@
         const rect = ceci.getBoundingClientRect();
 
         el_menu_meatballs.style.display = "block";
+        el_menu_meatballs.style.position = "fixed";
 
-        el_menu_meatballs.style.top =
-            rect.y + 10 + document.documentElement.scrollTop + "px";
-
-        el_menu_meatballs.style.left =
-            rect.x - el_menu_meatballs.getBoundingClientRect().width
-            + rect.width + "px";
+        el_menu_meatballs.style.top = (event.clientY - el_menu_meatballs.offsetHeight)+120 + "px";
+        el_menu_meatballs.style.left = rect.x - el_menu_meatballs.getBoundingClientRect().width + rect.width + "px";
 
         // Configuration des liens
         for (const element of el_menu_meatballs.querySelectorAll("a")) {

@@ -23,7 +23,7 @@
             {{-- <li class="menu-button {{ request()->is('campagnes') ? 'active' : '' }}"><a href="/campagnes">Campagnes</a></li> --}}
 
 
-            <li class="menu-button {{ request()->is('contact') ? 'active' : '' }}"><a href="/contact">Contact</a></li>
+            <li class="menu-button {{ request()->is('a_propos') ? 'active' : '' }}"><a href="/a_propos">À propos</a></li>
 
             @if (Auth::check())
                 <li id="profile-button" class="menu-button">

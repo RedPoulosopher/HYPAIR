@@ -148,8 +148,8 @@ Route::get("/entite/{entite_uid}/",[EntiteController::class,'show']);
 Route::get("/{entite_uid}/entite/evenement/{event_uid}",[EventController::class,'show']);
 
 
-Route::get('/contact', function () {
-    return view('contact');
+Route::get('/a_propos', function () {
+    return view('a_propos');
 });
 
 

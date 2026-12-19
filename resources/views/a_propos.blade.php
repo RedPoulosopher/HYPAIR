@@ -14,7 +14,7 @@
             <article>
                 <p>HypAIR c'est LE site associatif de l'IMT Nord Europe. Tu y trouveras les infos sur chaque comité, bureau, évènement à venir...
                     Nous voulons être présents à Lille comme à Douai, et à l'avenir, on l'espère, sur tous les campus !</p>
-                <p>Le développement d'HypAIR a débuté il y a 6 ans, mais il reste encore beaucoup d'améliorations à apporter. Donc n'hésitez
+                <p>Le développement d'HypAIR a débuté il y a 5 ans (septembre 2021), mais il reste encore beaucoup d'améliorations à apporter. Donc n'hésitez
                     pas à nous faire des retours sur votre ressenti et sur les nouveautés que vous aimeriez voir !</p>
                 <p>Si vous voulez nous aider à développer le site tout au long de l'année ainsi que participer à de nombreux autres
                     projets, faites le nous savoir et rejoignez nos réseaux : <a href="/air">https://hypair.imt-ne.fr/entite/air</a></p>

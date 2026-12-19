@@ -32,7 +32,7 @@ class EntiteController extends Controller
 
 		$entite_courante = Entite::where('uid',$request['entite_uid'])->first();
 		$sites = Site::all();
-		$entites = Entite::all();
+		$entites = Entite::where("type",EntiteType::Bureau->value)->get();
 		$entite_types = array();
 		if($entite_courante?->type==EntiteType::Administration
 			|| $entite_courante?->type==EntiteType::Association
@@ -196,7 +196,7 @@ class EntiteController extends Controller
 		$entite = Entite::where('uid',$request['entite_uid'])->first();
 
 		$sites = Site::all();
-		$entites = Entite::all();
+		$entites = Entite::where("type",EntiteType::Bureau->value)->get();
 		$entite_types = array_map(
 			fn(EntiteType $case) => $case,
 			EntiteType::cases()

@@ -33,7 +33,12 @@
                 @endforeach
 
                 @if (count($entites_independantes ?? []) > 0)
+
+                @if (count($bureaux) > 0)
                     <h1>Entites indépendantes</h1>
+                @else
+                    <h1>Entites de {{ $site->label }}</h1>
+                @endif
                     <div class="liste_comite_club">
                         @foreach ($entites_independantes as $entite_independante)
                             <x-entite :asso="$entite_independante" :destination="$entite_independante->lien_relatif()" />

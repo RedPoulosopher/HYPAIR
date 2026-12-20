@@ -158,6 +158,8 @@ Route::get('/a_propos', function () {
 //====================
 Route::controller(UserController::class)->group(function () {
     Route::get('/home', 'home');
+    Route::get('/editer_carte', 'editer_carte');
+    Route::post('/editer_carte', 'maj_carte');
     Route::get('/editer_photo_profil', 'editer_photo_profil');
     Route::post('/editer_photo_profil', 'maj_photo_profil');
     Route::get('/editer_infos_profil', 'editer_infos_profil');

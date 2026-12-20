@@ -104,28 +104,36 @@ class UserController extends RoutingController
     return redirect('/login');
   }
 
-  public function maj_infos_profil(Request $request) {
-    if (Auth::check()) {
+    public function maj_infos_profil(Request $request) {
+        if (Auth::check()) {
 
-      $user = Auth::user();
+            $user = Auth::user();
 
-      $request->validate([
-          'nom' => ['required', 'max:40'],
-          'prenom' => ['required', 'max:40'],
-          'pronoms' => ['nullable', 'max:20'],
-          'bio' => ['nullable', 'max:400'],
-      ]);
+            $request->validate([
+                'nom' => ['required', 'string', 'max:40'],
+                'prenom' => ['required', 'string', 'max:40'],
+                'prenoms' => ['nullable', 'string', 'max:100'],
+                'pronoms' => ['nullable', 'string', 'max:20'],
+                'bio' => ['nullable', 'string', 'max:400'],
+                'num_tel' => ['nullable', 'string', 'max:30'],
+                'address' => ['nullable', 'string', 'max:255'],
+            ]);
 
-      $user->nom = $request->nom;
-      $user->prenom = $request->prenom;
-      $user->pronoms = $request->pronoms;
-      $user->bio = $request->bio;
-      $user->save();
+            $user->nom = $request->nom;
+            $user->prenom = $request->prenom;
+            $user->prenoms = $request->prenoms;
+            $user->pronoms = $request->pronoms;
+            $user->bio = $request->bio;
+            $user->num_tel = $request->num_tel;
+            $user->address = $request->address;
 
-      return redirect('/home');
+            $user->save();
+
+            return redirect('/home');
+        }
+
+        return redirect('/login');
     }
-    return redirect('/login');
-  }
 
 
 
@@ -174,5 +182,42 @@ class UserController extends RoutingController
 
     return back();
   }
+
+
+    public function editer_carte() {
+        if (Auth::check()) {
+            $user = Auth::user();
+            return view('espace_utilisateur.editer_carte', ['user'=>$user]);
+        }
+        return redirect('/login');
+    }
+
+    public function maj_carte(Request $request) {
+        if (Auth::check()) {
+
+            $user = Auth::user();
+
+            $request->validate([
+                'uid_carte' => [
+                    'required',
+                    'string',
+                    'regex:/^(?:[0-9A-Fa-f]{2}[:\-\s]?){6}[0-9A-Fa-f]{2}$/',
+                ],
+            ], [
+                'uid_carte.required' => 'Veuillez scanner ou renseigner une carte NFC.',
+                'uid_carte.string' => 'L\'UID de la carte doit être une chaîne de caractères.',
+                'uid_carte.regex' => 'L\'UID doit contenir exactement 7 octets hexadécimaux.',
+            ]);
+
+            // Normalisation : majuscules, suppression des séparateurs et inversion des octets.
+            $octets = preg_split('/[:\-\s]+/', strtoupper(trim($request->uid_carte)));
+
+            $user->uid_carte_etu = implode('', array_reverse($octets));
+            $user->save();
+
+            return redirect('/home');
+        }
+        return redirect('/login');
+    }
 
 }

@@ -145,4 +145,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserCard::class, 'user_uid', 'uid');
     }
+
+
+    public function userAcces()
+    {
+        return $this->belongsToMany(
+            ControllerAcces::class,
+            'user_acces',      // table pivot
+            'user_uid',        // clé de User dans la pivot
+            'controller_id',   // clé de ControllerAcces dans la pivot
+            'uid',             // clé locale de User
+            'id'               // clé locale de ControllerAcces
+        )->withPivot('add_by_user')->withTimestamps();
+    }
 }

@@ -15,24 +15,43 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('token')->unique();
-            $table->boolean('manuel')->default(false);
             $table->timestamps();
         });
 
-        Schema::create('logs_acces', function (Blueprint $table) {
-            $table->id();
+        Schema::create('controller_releves', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('controller_id')->constrained("controller_acces","id")->cascadeOnDelete();
+            $t->unsignedBigInteger('local_id');
+            $t->uuid('user_uid')->nullable()->constrained('users', 'uid')->onDelete('set null');
+            $t->string('user_card')->nullable();
+            $t->text('justificatif')->nullable();
+            $t->dateTime('heure_scan');
+            $t->dateTime('heure_sortie')->nullable();
+            $t->dateTime('heure_retour')->nullable();
+            $t->timestamps();
 
-            $table->foreignUuid('user_uid')
-                ->nullable()
-                ->constrained('users', 'uid');
+            $t->unique(['controller_id', 'local_id']);
+        });
 
-            $table->foreignId('controller_id')
-                ->constrained('controller_acces')
-                ->onDelete('cascade');
+        Schema::create('controller_releves_etat', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('controller_id')->constrained("controller_acces","id")->cascadeOnDelete();
+            $t->boolean('ouverture');
+            $t->boolean('is_key_inside');
+            $t->timestamps();
 
-            $table->string('uid_carte_etu');
+            $t->unique(['controller_id', 'local_id']);
+        });
 
-            $table->timestamps();
+        Schema::create('controller_demandes_distance', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('controller_id')->constrained("controller_acces","id")->cascadeOnDelete();
+            $t->uuid('user_uid')->nullable()->constrained('users', 'uid')->onDelete('set null');
+            $t->string('justificatif')->nullable();
+            $t->timestamp('traitee_at')->nullable(); // rempli quand la badgeuse l'a récupérée
+            $t->timestamps();
+
+            $t->index(['controller_id', 'traitee_at']);
         });
 
         Schema::create('entite_acces', function (Blueprint $table) {
@@ -74,7 +93,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('user_acces');
         Schema::dropIfExists('entite_acces');
-        Schema::dropIfExists('logs_acces');
         Schema::dropIfExists('controller_acces');
     }
 };

@@ -36,7 +36,18 @@ class ControllerAcces extends Model
     /**
      * Utilisateurs autorisés à utiliser ce contrôleur.
      */
-    public function users(): BelongsToMany
+
+    public function releves()
+    {
+        return $this->hasMany(Releve::class);
+    }
+
+    public function demandesDistance()
+    {
+        return $this->hasMany(DemandeDistance::class);
+    }
+
+    public function users()
     {
         return $this->belongsToMany(
             User::class,
@@ -45,11 +56,6 @@ class ControllerAcces extends Model
             'user_uid',
             'id',
             'uid'
-        )
-            ->withPivot([
-                'add_by_user',
-            ])
-            ->withTimestamps();
+        )->withPivot('add_by_user')->withTimestamps();
     }
-
 }

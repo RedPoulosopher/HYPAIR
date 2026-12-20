@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers;
 
-use App\Models\ControllerAcces;
 use App\Models\DemandeDistance;
 use App\Models\Releve;
 use App\Models\User;
@@ -60,24 +59,15 @@ class ControllerAccesAPIController extends Controller
     public function store_heartbeat(Request $request)
     {
         $data = $request->validate([
-            'device_id' => ['required', 'string', 'max:255'],
-            'version' => ['nullable', 'string', 'max:50'],
+            "ouverture" => ['required', 'boolean'],
+            "key" => ['required', 'boolean']
         ]);
 
         $badgeuse = $request->attributes->get('controller');
 
-        // Le token identifie la badgeuse ; device_id doit correspondre
-        if ($data['device_id'] !== $badgeuse->nom) {
-            return response()->json(['message' => 'device_id ne correspond pas au token'], 403);
-        }
-
-        // Champs supplémentaires ("extra"), sans le token ni les champs connus
-        $extra = $request->except(['device_id', 'token', 'version']);
-
-        $badgeuse->update([
-            'version' => $data['version'] ?? $badgeuse->version,
-            'derniere_activite' => now(),
-            'derniere_info' => $extra ?: null,
+        $badgeuse->relevesEtat()->create([
+            'ouverture' => $data["ouverture"],
+            'is_key_inside' => $data["key"]
         ]);
 
         return response()->json(['ok' => true, 'server_time' => now()->toIso8601String()]);
@@ -87,7 +77,7 @@ class ControllerAccesAPIController extends Controller
 
     private const RULES = [
         'local_id' => ['required', 'integer', 'min:1'],
-        'user_uid' => ['nullable', 'integer'],
+        'user_uid' => ['nullable', 'string'],
         'user_card' => ['nullable', 'string', 'max:255'],
         'justificatif' => ['nullable', 'string', 'max:5000'],
         'heure_scan' => ['required', 'date'],
@@ -102,7 +92,7 @@ class ControllerAccesAPIController extends Controller
         $badgeuse = $request->attributes->get('controller');
 
         $releve = Releve::updateOrCreate(
-            ['badgeuse_id' => $badgeuse->id, 'local_id' => $data['local_id']],
+            ['controller_id' => $badgeuse->id, 'local_id' => $data['local_id']],
             $data
         );
 
@@ -126,7 +116,7 @@ class ControllerAccesAPIController extends Controller
 
         $rows = collect($data['releves'])
             ->map(fn ($r) => [
-                'badgeuse_id' => $badgeuse->id,
+                'controller_id' => $badgeuse->id,
                 'local_id' => $r['local_id'],
                 'user_uid' => $r['user_uid'] ?? null,
                 'user_card' => $r['user_card'] ?? null,
@@ -143,7 +133,7 @@ class ControllerAccesAPIController extends Controller
 
         Releve::upsert(
             $rows,
-            ['badgeuse_id', 'local_id'],
+            ['controller_id', 'local_id'],
             ['user_uid', 'user_card', 'justificatif', 'heure_scan', 'heure_sortie', 'heure_retour', 'updated_at']
         );
 
@@ -167,7 +157,7 @@ class ControllerAccesAPIController extends Controller
                 'nom' => $u->nom,
                 'prenom' => $u->prenom,
                 'email' => $u->email,
-                'uid_carte_etu' => $u->uid_carte_etu,
+                'user_card' => $u->uid_carte_etu,
                 'is_autorise' => $autorises->has($u->uid),
             ]);
 

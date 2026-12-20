@@ -39,8 +39,6 @@ return new class extends Migration
             $t->boolean('ouverture');
             $t->boolean('is_key_inside');
             $t->timestamps();
-
-            $t->unique(['controller_id', 'local_id']);
         });
 
         Schema::create('controller_demandes_distance', function (Blueprint $t) {

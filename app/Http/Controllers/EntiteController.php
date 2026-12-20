@@ -10,6 +10,7 @@ use App\Models\Site;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;

@@ -4,14 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\Permission;
 use Illuminate\Http\Request;
-use \App\Models\User;
 use \App\Models\Entite;
 use \App\Models\ReseauSocial;
-use \App\Models\ReseauSocialListe;
 use \App\Services\AutorisationGestion;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 
 class ReseauSocialController extends Controller
 {

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ControllerRelevesEtat extends Model
+{
+    use HasFactory;
+
+    protected $table = 'controller_releves_etat';
+
+    protected $fillable = [
+        'controller_id',
+        'ouverture',
+        'is_key_inside',
+    ];
+
+    protected $casts = [
+        'ouverture' => 'boolean',
+        'is_key_inside' => 'boolean',
+    ];
+
+    public function controller(): BelongsTo
+    {
+        return $this->belongsTo(ControllerAcces::class, 'controller_id');
+    }
+}

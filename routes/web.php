@@ -1,18 +1,17 @@
 <?php
 
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\EntiteController;
 use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\CardController;
 use App\Http\Controllers\ControllerAccesController;
 use App\Http\Controllers\ReseauSocialController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\EntiteController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RoleController;
-use App\Http\Controllers\TelethonController;
-use App\Http\Controllers\UserController;
 use App\Models\Post;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -69,6 +68,7 @@ Route::prefix('/admin_dashboard')->group(function(){
     Route::get('/acces/edit/{controller}',[ControllerAccesController::class,"edit"])->name("controller-acces.edit");
     Route::post('/acces/edit/{controller}',[ControllerAccesController::class,"update"]);
     Route::delete('/acces/delete/{controller}',[ControllerAccesController::class,"destroy"])->name("controller-acces.delete");
+    Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('controller-acces.distance');
     Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('controller-acces.users');
     Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('controller-acces.users.add');
     Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('controller-acces.users.remove');
@@ -135,6 +135,7 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
     Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('entite.controller-acces.users');
     Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('entite.controller-acces.users.add');
     Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('entite.controller-acces.users.remove');
+    Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('entite.controller-acces.distance');
 });
 
 

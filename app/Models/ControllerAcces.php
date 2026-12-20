@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ControllerAcces extends Model
 {
@@ -57,5 +58,21 @@ class ControllerAcces extends Model
             'id',
             'uid'
         )->withPivot('add_by_user')->withTimestamps();
+    }
+
+    public function relevesEtat(): HasMany
+    {
+        return $this->hasMany(ControllerRelevesEtat::class, 'controller_id');
+    }
+
+    public function dernierReleve(): HasOne
+    {
+        return $this->hasOne(Releve::class, 'controller_id')->whereNotNull('heure_sortie')
+                    ->latestOfMany();
+    }
+
+    public function dernierEtat(): HasOne
+    {
+        return $this->hasOne(ControllerRelevesEtat::class, 'controller_id')->latestOfMany();
     }
 }

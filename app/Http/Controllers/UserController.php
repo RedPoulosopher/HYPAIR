@@ -6,14 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\FilesRegistre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use \App\Models\ReseauSocialListe;
-use \App\Models\ReseauSocial;
 use \App\Models\Site;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
-use Illuminate\Foundation\Validation\ValidatesRequests;
+use Illuminate\Routing\Controller as RoutingController;
 
-class UserController extends Controller
+class UserController extends RoutingController
 {
     public function index_su(){
         AutorisationGestion::isSU();

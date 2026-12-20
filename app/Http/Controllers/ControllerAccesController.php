@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\Permission;
 use App\Models\ControllerAcces;
+use App\Models\DemandeDistance;
 use App\Models\Entite;
 use App\Models\User;
 use App\Services\AutorisationGestion;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class ControllerAccesController extends Controller
@@ -277,6 +280,38 @@ class ControllerAccesController extends Controller
             return redirect()
                 ->route('controller-acces.users',  $controller)
                 ->with('success', 'L\'accès a été retiré avec succès.');
+        }
+    }
+
+    public function call_distance(Request $request)
+    {
+        $entite = Entite::where("uid",$request['entite_uid'])->first();
+        if($entite){
+            AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
+            $controller = ControllerAcces::where('id', $request['controller'])
+                ->whereHas('entites', function ($query) use ($request) {
+                    $query->where('entites.uid', $request['entite_uid']);
+                })
+                ->firstOrFail();
+
+        }else{
+            AutorisationGestion::isSU();
+            $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
+        }
+
+        $request->validate([
+            'justificatif' => 'required|string|max:300',
+        ]);
+
+        DemandeDistance::create(['controller_id'=>$controller->id, 'user_uid'=>Auth::user()->uid, 'justificatif'=>$request["justificatif"]]);
+
+        if($entite){
+            return redirect()
+                ->route('entite.controller-acces.users', [$entite, $controller]);
+        }else{
+
+            return redirect()
+                ->route('controller-acces.users',  $controller);
         }
     }
 }

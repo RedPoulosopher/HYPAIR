@@ -10,6 +10,7 @@ use App\Models\RoleList;
 use App\Models\User;
 use App\Services\AutorisationGestion;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

@@ -19,7 +19,36 @@
                 <span class="icon-security-safe" title="page accessible aux administrateurs"></span>
                 Accès : {{ $controller->name }}
             </h1>
-
+            <?php
+                $dernierReleve = $controller->dernierReleve;
+                $state = $controller->dernierEtat;
+                $ouverture = $state?->ouverture;
+                $is_key_inside = $state?->is_key_inside;
+            ?>
+            @if($ouverture)
+                <div class="warning rouge">
+                    <span class="fa-solid fa-triangle-exclamation"></span>
+                    Attention : la badgeuse n'est pas au mur.
+                </div>
+                @if (!$is_key_inside)
+                    <div class="warning rouge">
+                        <span class="fa-solid fa-triangle-exclamation"></span>
+                        Attention : la clé est actuellement manquante.
+                    </div>
+                @endif
+            @elseif (!$is_key_inside)
+                @if (!is_null($controller->dernierReleve) && is_null($controller->dernierReleve?->heure_retour))
+                    <div class="warning jaune">
+                        <span class="fa-solid fa-triangle-exclamation"></span>
+                        Attention : {{ $controller->dernierReleve?->user->nom . " " . $controller->dernierReleve?->user->prenom }} à la clé.
+                    </div>
+                @else
+                    <div class="warning rouge">
+                        <span class="fa-solid fa-triangle-exclamation"></span>
+                        Attention : la clé est volée.
+                    </div>
+                @endif
+            @endif
             <div>
                 @if(isset($entite))
                     <a href="{{ route('entite.controller-acces.index',$entite->uid) }}" class="bouton tertiaire">Retour</a>
@@ -74,7 +103,11 @@
 
             <div class="section-content">
                 <h2>Faire sortir la clé à distance:</h2>
-                <form method="POST" action="">
+                @if(isset($entite))
+                    <form method="POST" action="{{ route('entite.controller-acces.distance', [$entite,$controller]) }}">
+                @else
+                    <form method="POST" action="{{ route('controller-acces.distance', $controller) }}">
+                @endif
                     @csrf
                     <div class="groupe card">
                         <label class="input_groupe">

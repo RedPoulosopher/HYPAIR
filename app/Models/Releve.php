@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Releve extends Model
 {
+    protected $table = 'controller_releves';
     protected $fillable = [
         'controller_id', 'local_id', 'user_uid', 'user_card', 'justificatif',
         'heure_scan', 'heure_sortie', 'heure_retour',
@@ -17,7 +18,7 @@ class Releve extends Model
         'heure_retour' => 'datetime',
     ];
 
-    public function badgeuse()
+    public function controllerAcces()
     {
         return $this->belongsTo(ControllerAcces::class);
     }

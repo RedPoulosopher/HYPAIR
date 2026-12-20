@@ -44,6 +44,13 @@
 
                 <div class="groupe card">
                     <label class="input_groupe">
+                        <p class="titre">Tags :</p>
+                        <p class="description">Séparez les tags par des virgules (e.g. important, soirée, info)</p>
+                        <input type="text" name="tags" autocomplete="off" class="input" id="tags_doc"
+                            value="{{ old('tags') ?? ( $post->tags ?? '') }}" />
+                    </label>
+
+                    <label class="input_groupe">
                         <p class="titre">* Description du post :</p>
                         <p class="description">Pour mettre en forme la description, <a target="_blank" class="couleur"
                                 href="https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet">utilisez le
@@ -69,13 +76,6 @@
                     </summary>
 
                     <div class="groupe card">
-                        <label class="input_groupe">
-                            <p class="titre">Tags :</p>
-                            <p class="description">Séparez les tags par des virgules (e.g. important, soirée, info)</p>
-                            <input type="text" name="tags" autocomplete="off" class="input" id="tags_doc"
-                                value="{{ old('tags') ?? ( $post->tags ?? '') }}" />
-                        </label>
-
                         <label class="input_groupe">
                             <p class="titre">Rattaché à l'event :</p>
                             <select name="event_uid" class="input" spellcheck="false">
@@ -103,20 +103,6 @@
                         </label>
 
                         <label class="input_groupe">
-                            <p class="titre"> Collaboration </p>
-                            <p class="description"> En collaboration avec quelle autre association ?</p>
-                            <ul name="entite_collab_id" spellcheck="false">
-                                @foreach ($entites as $entite)
-                                <li>
-                                    <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
-                                    @checked((isset($post) && $post->entite_collab()->get()->pluck('uid')->contains($entite->uid)))>
-                                        {{$entite->name }}
-                                </li>
-                                @endforeach
-                            </ul>
-                        </label>
-
-                        <label class="input_groupe">
                             <p class="titre">Date de publication :</p>
                             <input type="datetime-local" name="published_at" class="input" min="01-01-2023"
                                 max="12-31-2099"
@@ -140,6 +126,20 @@
                                             (!isset($post) && (old('campus_id') ? in_array($site->id, old('campus_id')) : in_array($site->id, ($my_entite->sites->pluck('id')->toArray() ?? [])) )))/>
                                                     {{ Str::ucfirst($site->label) }}
                                     </li>
+                                @endforeach
+                            </ul>
+                        </label>
+
+                        <label class="input_groupe">
+                            <p class="titre"> Collaboration </p>
+                            <p class="description"> En collaboration avec quelle autre association ?</p>
+                            <ul name="entite_collab_id" spellcheck="false">
+                                @foreach ($entites as $entite)
+                                <li>
+                                    <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
+                                    @checked((isset($post) && $post->entite_collab()->get()->pluck('uid')->contains($entite->uid)))>
+                                        {{$entite->name }}
+                                </li>
                                 @endforeach
                             </ul>
                         </label>

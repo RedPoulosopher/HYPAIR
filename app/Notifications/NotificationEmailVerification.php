@@ -12,7 +12,7 @@ class NotificationEmailVerification extends VerifyEmail
     {
         $url = $this->verificationUrl($notifiable);
         return (new MailMessage)
-            ->subject('HYPAIR : Vérification de votre adresse email')
+            ->subject('Vérification de votre adresse email')
             ->view('mail.email_verification', [
                 'user' => $notifiable,
                 'url' => $url,

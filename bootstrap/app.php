@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthBadgeuse;
+use App\Http\Middleware\MiddlewareEmailVerification;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'badgeuse' => AuthBadgeuse::class,
+            'auth.emailverif' => MiddlewareEmailVerification::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

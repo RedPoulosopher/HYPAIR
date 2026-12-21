@@ -17,14 +17,37 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
+//=========== diver ===========
 
+Route::get('/files/{disk}/{path}', function ($disk,$path) {
 
+    abort_unless(Auth::check(), 403);
+
+    $file = Storage::disk($disk)->path($path);
+
+    abort_unless(file_exists($file), 404);
+
+    return response()->file($file);
+})->where('path', '.*');
+
+//========== hors connection ===============
 Route::get('/', function(){
     return view('accueil',["posts"=>Post::all()]);
 })->name('accueil');
 
-Route::get('/home',[UserController::class,'home']);
+Route::get('/entites/{site?}', [EntiteController::class, 'index_site']);
 
+Route::get("/entite/{entite_uid}/",[EntiteController::class,'show']);
+
+Route::get('/a_propos', function () {
+    return view('a_propos');
+});
+
+// Offline page for PWA & NOTIFICATIONS
+Route::get('/offline', function () {
+    return view('pwa.offline');
+});
+//================ identification ==================
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'loginPage')->name('login');
     Route::post('/login', 'login');
@@ -36,28 +59,6 @@ Route::controller(LoginController::class)->group(function () {
     Route::post('/register', 'register')->name('register');
     Route::get('/deconnexion', 'deconnexion');
 });
-
-Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-    $request->fulfill();
-
-    return redirect('/');
-})->middleware(['auth', 'signed'])->name('verification.verify');
-
-Route::get('/test-verification', function () {
-
-    $user = Auth::user();
-
-    if(!Auth::check()){
-        return 'non auth';
-    }
-    $user->sendEmailVerificationNotification();
-
-    return 'Email de vérification envoyé';
-
-})->middleware('auth');
-//auth()->user()->hasVerifiedEmail();
-
-
 
 Route::get('/cgu', function () {
     return response(
@@ -75,148 +76,138 @@ Route::get('/confidentialite', function () {
     );
 })->name('confidentialite');
 
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    return redirect('/');
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+Route::get('/test-verification', function () {
+
+    $user = Auth::user();
+
+    if(!Auth::check()){
+        return 'non auth';
+    }
+    $user->sendEmailVerificationNotification();
+
+    return 'Email de vérification envoyé';
+})->middleware('auth');
 
 
+Route::get('/choix-campus/{campus}', [UserController::class,'choix_campus']);
+Route::middleware(['auth.emailverif'])->group(function () {
 
+    //==================== users profile ====================
+    Route::controller(UserController::class)->group(function () {
+        Route::get('/home', 'home');
+        Route::get('/editer_carte', 'editer_carte');
+        Route::post('/editer_carte', 'maj_carte');
+        Route::get('/editer_photo_profil', 'editer_photo_profil');
+        Route::post('/editer_photo_profil', 'maj_photo_profil');
+        Route::get('/editer_infos_profil', 'editer_infos_profil');
+        Route::post('/editer_infos_profil', 'maj_infos_profil');
+        Route::get('/editer_reseaux_profil', [ReseauSocialController::class,"create"]);
+        Route::post('/editer_reseaux_profil', [ReseauSocialController::class,"store"]);
+        //
+        Route::get('/reset_choix', 'reset_choix_promo_campus');
+    });
 
+    Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
 
+    Route::get("/{entite_uid}/entite/evenement/{event_uid}",[EventController::class,'show']);
 
-Route::prefix('/admin_dashboard')->group(function(){
-    Route::get('/',[UserController::class,"index_su"])->name("index_SU");
-    Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
-    Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
-    Route::post('/entites/create_new_entite',[EntiteController::class,'store']);
-    Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('su.delete_entite');
-    Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('su.ordre_entite');
+    Route::post('/souscrire', [PushNotificationController::class, 'souscrireNotifications']);
 
-    Route::get('/acces',[ControllerAccesController::class,"index_su"])->name("controller-acces.index");
-    Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");
-    Route::post('/acces/create',[ControllerAccesController::class,"store"]);
-    Route::get('/acces/edit/{controller}',[ControllerAccesController::class,"edit"])->name("controller-acces.edit");
-    Route::post('/acces/edit/{controller}',[ControllerAccesController::class,"update"]);
-    Route::delete('/acces/delete/{controller}',[ControllerAccesController::class,"destroy"])->name("controller-acces.delete");
-    Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('controller-acces.distance');
-    Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('controller-acces.users');
-    Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('controller-acces.users.add');
-    Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('controller-acces.users.remove');
+    //admin
+    Route::prefix('/admin_dashboard')->group(function(){
+        Route::get('/',[UserController::class,"index_su"])->name("index_SU");
+        Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
+        Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
+        Route::post('/entites/create_new_entite',[EntiteController::class,'store']);
+        Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('su.delete_entite');
+        Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('su.ordre_entite');
+
+        Route::get('/acces',[ControllerAccesController::class,"index_su"])->name("controller-acces.index");
+        Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");
+        Route::post('/acces/create',[ControllerAccesController::class,"store"]);
+        Route::get('/acces/edit/{controller}',[ControllerAccesController::class,"edit"])->name("controller-acces.edit");
+        Route::post('/acces/edit/{controller}',[ControllerAccesController::class,"update"]);
+        Route::delete('/acces/delete/{controller}',[ControllerAccesController::class,"destroy"])->name("controller-acces.delete");
+        Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('controller-acces.distance');
+        Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('controller-acces.users');
+        Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('controller-acces.users.add');
+        Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('controller-acces.users.remove');
+    });
+
+    Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
+        Route::get('', [EntiteController::class,'dashboard'])->name("dashboard");
+
+        Route::get('/personnalisation',[EntiteController::class,'edit'])->name('personnalisation');
+        Route::post('/personnalisation',[EntiteController::class,'store']);
+
+        Route::get('/entites', [EntiteController::class,'index_manager_entites'])->name('index_manager_entites');
+        Route::get('/entites/create',[EntiteController::class,'create'])->name('create_entite');
+        Route::post('/entites/create',[EntiteController::class,'store']);
+        Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('delete_entite');
+        Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('ordre_entite');
+
+        Route::get('/reseau_social',[ReseauSocialController::class,'create'])->name('reseau_social_create');
+        Route::post('/reseau_social',[ReseauSocialController::class,'store']);
+
+        Route::get('/post', [PostController::class,'index_entite'])->name('index_entite_posts');
+        Route::get('/post/create', [PostController::class,'create'])->name('post_create');
+        Route::post('/post/create', [PostController::class,'store']);
+        Route::get('/post/modifier/{post_uid}/', [PostController::class,'edit'])->name('post_edit');
+        Route::post('/post/modifier/{post_uid}/', [PostController::class,'store']);
+        Route::post('/post/suppression/{post_uid}/', [PostController::class,'delete'])->name('post_delete');
+
+        Route::get('/event', [EventController::class,'show_home'])->name('event_home');
+        Route::get('/event/create', [EventController::class,'create'])->name('event_create');
+        Route::post('/event/create', [EventController::class,'store']);
+        Route::get('/event/modifier/{event_uid}/', [EventController::class,'edit'])->name('event_edit');
+        Route::post('/event/modifier/{event_uid}/', [EventController::class,'store']);
+        Route::post('/event/suppression/{event_uid}/', [EventController::class,'delete'])->name('event_delete');
+
+        Route::get('/roles', [RoleController::class,'index'])->name('index_roles');
+        Route::post('/roles/user/role', [RoleController::class,'give_role_user'])->name('give_role_user');
+        Route::post('/roles/user/perm', [RoleController::class,'edit_perm_user'])->name('edit_perm_user');
+
+        Route::get('/roles/roles', [RoleController::class,'index_role'])->name('index_role');
+        Route::get('/roles/roles/create', [RoleController::class,'create_role'])->name('create_role');
+        Route::post('/roles/roles/create', [RoleController::class,'store_role']);
+        Route::get('/roles/roles/modifier/{role_uid}', [RoleController::class,'edit_role'])->name('edit_role');
+        Route::post('/roles/roles/modifier/{role_uid}', [RoleController::class,'update_role']);
+        Route::post('/roles/roles/suppression/', [RoleController::class,'delete_role'])->name('delete_role');
+
+        Route::get('/roles/poles', [RoleController::class,'index_pole'])->name('index_pole');
+        Route::get('/roles/poles/create', [RoleController::class,'create_pole'])->name('create_pole');
+        Route::post('/roles/poles/create', [RoleController::class,'store_pole']);
+        Route::get('/roles/poles/modifier/{pole_uid}', [RoleController::class,'edit_pole'])->name('edit_pole');
+        Route::post('/roles/poles/modifier/{pole_uid}', [RoleController::class,'update_pole']);
+        Route::post('/roles/poles/suppression/', [RoleController::class,'delete_pole'])->name('delete_pole');
+
+        Route::get('/adherants',[CardController::class,'index_card'])->name('index_card');
+        Route::get('/adherants/create', [CardController::class,'create_card'])->name('create_card');
+        Route::post('/adherants/create', [CardController::class,'store_card']);
+        Route::get('/adherants/modifier/{card_uid}', [CardController::class,'edit_card'])->name('edit_card');
+        Route::post('/adherants/modifier/{card_uid}', [CardController::class,'store_card']);
+        Route::delete('/adherants/suppression_card/{card_uid}', [CardController::class,'delete_card'])->name('delete_card');
+        Route::get('/adherants/{card_uid}', [CardController::class,'list_adherants'])->name('list_users_card');
+        Route::post('/adherants/{card_uid}', [CardController::class,'list_adherants_add']);
+        Route::post('/adherants/{card_uid}/delete', [CardController::class,'list_adherants_del'])->name('del_user_card');
+
+        Route::get('/acces', [ControllerAccesController::class, 'index'])->name('entite.controller-acces.index');
+        Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('entite.controller-acces.users');
+        Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('entite.controller-acces.users.add');
+        Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('entite.controller-acces.users.remove');
+        Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('entite.controller-acces.distance');
+    });
+
 });
 
-Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
-    Route::get('', [EntiteController::class,'dashboard'])->name("dashboard");
-
-    Route::get('/personnalisation',[EntiteController::class,'edit'])->name('personnalisation');
-    Route::post('/personnalisation',[EntiteController::class,'store']);
-
-    Route::get('/entites', [EntiteController::class,'index_manager_entites'])->name('index_manager_entites');
-    Route::get('/entites/create',[EntiteController::class,'create'])->name('create_entite');
-    Route::post('/entites/create',[EntiteController::class,'store']);
-    Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('delete_entite');
-    Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('ordre_entite');
-
-    Route::get('/reseau_social',[ReseauSocialController::class,'create'])->name('reseau_social_create');
-    Route::post('/reseau_social',[ReseauSocialController::class,'store']);
-
-    Route::get('/post', [PostController::class,'index_entite'])->name('index_entite_posts');
-    Route::get('/post/create', [PostController::class,'create'])->name('post_create');
-    Route::post('/post/create', [PostController::class,'store']);
-    Route::get('/post/modifier/{post_uid}/', [PostController::class,'edit'])->name('post_edit');
-    Route::post('/post/modifier/{post_uid}/', [PostController::class,'store']);
-    Route::post('/post/suppression/{post_uid}/', [PostController::class,'delete'])->name('post_delete');
-
-    Route::get('/event', [EventController::class,'show_home'])->name('event_home');
-    Route::get('/event/create', [EventController::class,'create'])->name('event_create');
-    Route::post('/event/create', [EventController::class,'store']);
-    Route::get('/event/modifier/{event_uid}/', [EventController::class,'edit'])->name('event_edit');
-    Route::post('/event/modifier/{event_uid}/', [EventController::class,'store']);
-    Route::post('/event/suppression/{event_uid}/', [EventController::class,'delete'])->name('event_delete');
-
-    Route::get('/roles', [RoleController::class,'index'])->name('index_roles');
-    Route::post('/roles/user/role', [RoleController::class,'give_role_user'])->name('give_role_user');
-    Route::post('/roles/user/perm', [RoleController::class,'edit_perm_user'])->name('edit_perm_user');
-
-    Route::get('/roles/roles', [RoleController::class,'index_role'])->name('index_role');
-    Route::get('/roles/roles/create', [RoleController::class,'create_role'])->name('create_role');
-    Route::post('/roles/roles/create', [RoleController::class,'store_role']);
-    Route::get('/roles/roles/modifier/{role_uid}', [RoleController::class,'edit_role'])->name('edit_role');
-    Route::post('/roles/roles/modifier/{role_uid}', [RoleController::class,'update_role']);
-    Route::post('/roles/roles/suppression/', [RoleController::class,'delete_role'])->name('delete_role');
-
-    Route::get('/roles/poles', [RoleController::class,'index_pole'])->name('index_pole');
-    Route::get('/roles/poles/create', [RoleController::class,'create_pole'])->name('create_pole');
-    Route::post('/roles/poles/create', [RoleController::class,'store_pole']);
-    Route::get('/roles/poles/modifier/{pole_uid}', [RoleController::class,'edit_pole'])->name('edit_pole');
-    Route::post('/roles/poles/modifier/{pole_uid}', [RoleController::class,'update_pole']);
-    Route::post('/roles/poles/suppression/', [RoleController::class,'delete_pole'])->name('delete_pole');
-
-    Route::get('/adherants',[CardController::class,'index_card'])->name('index_card');
-    Route::get('/adherants/create', [CardController::class,'create_card'])->name('create_card');
-    Route::post('/adherants/create', [CardController::class,'store_card']);
-    Route::get('/adherants/modifier/{card_uid}', [CardController::class,'edit_card'])->name('edit_card');
-    Route::post('/adherants/modifier/{card_uid}', [CardController::class,'store_card']);
-    Route::delete('/adherants/suppression_card/{card_uid}', [CardController::class,'delete_card'])->name('delete_card');
-    Route::get('/adherants/{card_uid}', [CardController::class,'list_adherants'])->name('list_users_card');
-    Route::post('/adherants/{card_uid}', [CardController::class,'list_adherants_add']);
-    Route::post('/adherants/{card_uid}/delete', [CardController::class,'list_adherants_del'])->name('del_user_card');
-
-    Route::get('/acces', [ControllerAccesController::class, 'index'])->name('entite.controller-acces.index');
-    Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('entite.controller-acces.users');
-    Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('entite.controller-acces.users.add');
-    Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('entite.controller-acces.users.remove');
-    Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('entite.controller-acces.distance');
-});
 
 
-Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
-
-
-Route::get('/entites/{site?}', [EntiteController::class, 'index_site']);
-
-
-Route::get("/entite/{entite_uid}/",[EntiteController::class,'show']);
-Route::get("/{entite_uid}/entite/evenement/{event_uid}",[EventController::class,'show']);
-
-
-Route::get('/a_propos', function () {
-    return view('a_propos');
-});
-
-
-// users profile
-//====================
-Route::controller(UserController::class)->group(function () {
-    Route::get('/home', 'home');
-    Route::get('/editer_carte', 'editer_carte');
-    Route::post('/editer_carte', 'maj_carte');
-    Route::get('/editer_photo_profil', 'editer_photo_profil');
-    Route::post('/editer_photo_profil', 'maj_photo_profil');
-    Route::get('/editer_infos_profil', 'editer_infos_profil');
-    Route::post('/editer_infos_profil', 'maj_infos_profil');
-    Route::get('/editer_reseaux_profil', [ReseauSocialController::class,"create"]);
-    Route::post('/editer_reseaux_profil', [ReseauSocialController::class,"store"]);
-    //Route::get('/choix-promo/{promo}', 'choix_promo');
-    Route::get('/choix-campus/{campus}', 'choix_campus');
-    Route::get('/reset_choix', 'reset_choix_promo_campus');
-});
-
-
-Route::get('/files/{disk}/{path}', function ($disk,$path) {
-
-    abort_unless(Auth::check(), 403);
-
-    $file = Storage::disk($disk)->path($path);
-
-    abort_unless(file_exists($file), 404);
-
-    return response()->file($file);
-})->where('path', '.*');
-
-// Offline page for PWA & NOTIFICATIONS
-Route::get('/offline', function () {
-
-    return view('pwa.offline');
-});
-
-Route::post('/souscrire', [PushNotificationController::class, 'souscrireNotifications']);
 
 // ------------------------------------------------------------------------------------------------ //
 

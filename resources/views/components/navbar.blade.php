@@ -16,7 +16,9 @@
         <x-toggle-theme-btn />
         <ul id="links">
             <li class="menu-button {{ request()->is('/') ? 'active' : '' }}"><a href="/">Accueil</a></li>
-            <li class="menu-button {{ request()->is('calendrier*') ? 'active' : '' }}"><a href="/calendrier">Calendrier</a></li>
+            @if (Auth::check() && Auth::user()->hasVerifiedEmail())
+                <li class="menu-button {{ request()->is('calendrier*') ? 'active' : '' }}"><a href="/calendrier">Calendrier</a></li>
+            @endif
             <li class="menu-button {{ request()->is('entites*') ? 'active' : '' }}"><a href="/entites">Associations</a></li>
 
             {{-- A afficher que pendant les campagnes --}}
@@ -37,24 +39,7 @@
             @endif
         </ul>
         <div id="services">
-            @if (Auth::check() && False &&
-                    Auth::user()->campus->pluck('label')->contains('douai'))
-                <x-service nom="Piwigo" destination='https://photos.imt-ne.fr' color=#FF7800
-                    logo="{{ Vite::Image('piwigo.png') }}">
-                </x-service>
-            @endif
-
-            <x-service nom="PeerTube" destination='https://peertube.imt-ne.fr' color=#727272
-                logo="{{ Vite::Image('peertube.png') }}"></x-service>
-            {{-- <x-service nom="AIRplace" destination='https://airplace.etu.imt-nord-europe.fr' color=#cc3345
-                logo="{{ Vite::Image('airplace.png') }}"></x-service> --}}
-
-            <x-service nom="GitLab" destination='https://gitlab.etu.imt-nord-europe.fr' color=#E24329
-                logo="{{ Vite::Image('gitlab.png') }}"></x-service>
-            <x-service nom="Tutoriels HypAIR"
-                destination='https://drive.google.com/drive/folders/1rT5waUh6R_q1ydip7CkxVAwxRNXkTU8i?usp=drive_link'
-                color=#4c4372 logo="{{ Vite::Image('tutorial.png') }}">
-            </x-service>
+            <x-all_service></x-all_service>
         </div>
     </div>
 

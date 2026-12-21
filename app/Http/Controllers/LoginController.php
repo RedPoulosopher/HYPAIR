@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Http\Request;
@@ -88,7 +89,7 @@ class LoginController extends Controller
         ]);
 
         event(new Registered($user));
-        
+
         // Connexion automatique
         Auth::login($user, true);
 
@@ -110,12 +111,12 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        $user = User::where("email",$request['email']);
+        $user = User::where("email",$request['email'])->first();;
         if($user){
             $status = Password::sendResetLink(['email' => $request->email]);
-            return back()->with('success', 'Un email a été envoyé');
+            return redirect()->route('login')->with('success', 'Un email a été envoyé');
         }else{
-            return back()->withErrors([
+            return redirect()->route('login')->withErrors([
                 'email' => "Ce compte n'existe pas",
             ])->onlyInput('email');
         }
@@ -143,13 +144,21 @@ class LoginController extends Controller
             function ($user, $password) {
                 $user->forceFill([
                     'password' => Hash::make($password),
-                ])->save();
+                ])->setRememberToken(Str::random(60));
+
+                $user->save();
+
+                event(new PasswordReset($user));
             }
         );
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()
-                ->route('login')
+            $user = User::where('email', $request->email)->firstOrFail();
+            Auth::login($user,true);
+
+            // Régénération de la session
+            $request->session()->regenerate();
+            return redirect()->route('accueil')
                 ->with('status', 'Mot de passe mis à jour avec succès');
         }
 

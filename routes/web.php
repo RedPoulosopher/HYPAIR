@@ -15,6 +15,7 @@ use App\Http\Controllers\RoleController;
 use App\Models\Post;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 
 
@@ -36,6 +37,28 @@ Route::controller(LoginController::class)->group(function () {
     Route::get('/deconnexion', 'deconnexion');
 });
 
+Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+    $request->fulfill();
+
+    return redirect('/');
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+Route::get('/test-verification', function () {
+
+    $user = Auth::user();
+
+    if(!Auth::check()){
+        return 'non auth';
+    }
+    $user->sendEmailVerificationNotification();
+
+    return 'Email de vérification envoyé';
+
+})->middleware('auth');
+//auth()->user()->hasVerifiedEmail();
+
+
+
 Route::get('/cgu', function () {
     return response(
         file_get_contents(resource_path('pdf/cgu.pdf')),
@@ -51,6 +74,10 @@ Route::get('/confidentialite', function () {
         ['Content-Type' => 'application/pdf; charset=UTF-8']
     );
 })->name('confidentialite');
+
+
+
+
 
 
 
@@ -139,7 +166,7 @@ Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
 });
 
 
-    Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
+Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
 
 
 Route::get('/entites/{site?}', [EntiteController::class, 'index_site']);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -86,11 +87,12 @@ class LoginController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        event(new Registered($user));
+        
         // Connexion automatique
         Auth::login($user, true);
 
         return redirect('/');
-        //return redirect('/');
     }
 
 

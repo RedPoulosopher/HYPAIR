@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\FilesRegistre;
+use App\Notifications\NotificationEmailVerification;
 use App\Notifications\NotificationResetPassword;
+use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory;
     use Notifiable;
@@ -134,6 +137,11 @@ class User extends Authenticatable
     }
     public function notificationTokens(){
         return $this->hasMany(NotificationToken::class);
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new NotificationEmailVerification());
     }
 
     public function sendPasswordResetNotification($token): void

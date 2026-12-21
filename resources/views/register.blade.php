@@ -62,7 +62,7 @@
 
                     <label class="input_groupe">
                         <p class="titre">Date de naissance :</p>
-                        <input type="date" name="date_naissance" class="input"
+                        <input type="date" name="date_naissance" class="input" required
                             value="{{ old('date_naissance') }}" />
                     </label>
                 </div>

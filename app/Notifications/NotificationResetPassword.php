@@ -12,7 +12,7 @@ class NotificationResetPassword extends ResetPassword
         $url = route("password.reset",["token"=>$this->token, "email"=>$notifiable->email]);
 
         return (new MailMessage)
-            ->subject('Invitation à rejoindre la plateforme')
+            ->subject('HYPAIR : Mot de passe oublié')
             ->view('mail.reset_password', [
                 'user' => $notifiable,
                 'url' => $url,

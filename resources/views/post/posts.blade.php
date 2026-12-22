@@ -8,12 +8,9 @@
 @endpushonce
 
 @section('content')
-
-    {{-- Contenu principal de la page --}}
     <main id="main-content">
-
         @if (Auth::check())
-            <x-switch-campus :campus="$site"></x-switch-campus>
+            <x-switch-campus :campus="$site" />
         @endif
 
         <section>
@@ -31,9 +28,7 @@
                 @else
                     <p class="should-be-connected no-content">Vous devez être connecté pour voir les posts</p>
                 @endif
-
             </div>
         </section>
-
     </main>
 @endsection

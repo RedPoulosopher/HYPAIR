@@ -91,3 +91,23 @@
         height: 120px;
     }
 }
+
+/* Nom centré et cercle coloré en SVG (remplacent les attributs style) */
+.service .info {
+    text-align: center;
+}
+
+.service .logo svg.cercle,
+.service .logo:hover svg.cercle {
+    border: 0;
+    fill: none;
+    overflow: visible;
+}
+
+.service .logo svg.cercle {
+    stroke-width: 2px;
+}
+
+.service .logo:hover svg.cercle {
+    stroke-width: 3px;
+}

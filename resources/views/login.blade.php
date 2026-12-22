@@ -1,88 +1,50 @@
-@extends('layouts.vide')
+@extends('layouts.auth')
 
 @section('titre', 'Se connecter')
 
-@pushonce('styles')
-    @vite([
-        'resources/css/formulaire.scss',
-    ])
-@endpushonce
+@section('intro', 'Bienvenue ! Remplissez le formulaire ci-dessous pour accéder à votre compte.')
 
-@section('content')
+@section('auth-content')
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-    <main id="main-content">
-        <section>
-            <h1>Se connecter</h1>
+        <x-form-errors />
 
-            <p class="explication">
-                Bienvenue ! Remplissez le formulaire ci-dessous pour accéder à votre compte.
-            </p>
+        <h2>Identification</h2>
 
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
+        <div class="groupe card">
+            <x-form-field
+                label="Adresse e-mail :"
+                name="email"
+                type="email"
+                autocomplete="username"
+                value="{{ old('email') }}"
+                required
+                autofocus
+            />
 
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
+            <x-form-field
+                label="Mot de passe :"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+            />
+        </div>
 
-                {{-- Identification --}}
-                <h2>Identification</h2>
+        <p>
+            <a href="{{ route('recovery') }}" class="couleur">Mot de passe oublié ?</a>
+        </p>
 
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">Adresse e-mail :</p>
-                        <input
-                            type="email"
-                            name="email"
-                            class="input"
-                            required
-                            autofocus
-                            autocomplete="username"
-                            value="{{ old('email') }}"
-                        />
-                    </label>
+        <button type="submit" class="bouton primaire ombre_petite btn-align-end">
+            <span>SE CONNECTER</span>
+        </button>
+    </form>
 
-                    <label class="input_groupe">
-                        <p class="titre">Mot de passe :</p>
-                        <input
-                            type="password"
-                            name="password"
-                            class="input"
-                            required
-                            autocomplete="current-password"
-                        />
-                    </label>
-                </div>
-
-                <p>
-                    <a href="{{ route('recovery') }}" class="couleur">
-                        Mot de passe oublié ?
-                    </a>
-                </p>
-
-                <button type="submit" class="bouton primaire ombre_petite"
-                    style="float:right;">
-                    <span>SE CONNECTER</span>
-                </button>
-
-            </form>
-
-            <p style="margin-top: 4rem;">
-                Vous n'avez pas encore de compte ?
-                <a href="{{ route('register') }}" class="couleur">
-                    Créer un compte
-                </a>
-                <br>
-                <a href="{{ route('accueil') }}" class="couleur">
-                    Revenir au site
-                </a>
-            </p>
-
-        </section>
-    </main>
-
+    <p class="form-footer">
+        Vous n'avez pas encore de compte ?
+        <a href="{{ route('register') }}" class="couleur">Créer un compte</a>
+        <br>
+        <a href="{{ route('accueil') }}" class="couleur">Revenir au site</a>
+    </p>
 @endsection

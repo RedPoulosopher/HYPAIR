@@ -14,11 +14,7 @@
     <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
 @endpushonce
 
-
-
-
 @section('content')
-
     <main id="main-content">
         <section>
             <h1><span class="icon-security-safe" title="page réservée aux administrateurs"></span>{{ isset($post) ? 'Editer un post' : 'Créer un post' }}</h1>
@@ -27,28 +23,28 @@
             @endif
             <form method="POST" enctype="multipart/form-data">
                 @csrf
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
+                <x-form-errors />
+
                 <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Titre :</p>
-                            <input type="text" autocomplete="off" name="title" class="input" id="titre_doc" required
-                                value="{{ old('title') ?? ($post->title ?? '') }}" />
-                    </label>
+                    <x-form-field
+                        label="* Titre :"
+                        name="title"
+                        id="titre_doc"
+                        autocomplete="off"
+                        value="{{ old('title') ?? ($post->title ?? '') }}"
+                        required
+                    />
                 </div>
 
                 <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">Tags :</p>
-                        <p class="description">Séparez les tags par des virgules (e.g. important, soirée, info)</p>
-                        <input type="text" name="tags" autocomplete="off" class="input" id="tags_doc"
-                            value="{{ old('tags') ?? ( $post->tags ?? '') }}" />
-                    </label>
+                    <x-form-field
+                        label="Tags :"
+                        name="tags"
+                        description="Séparez les tags par des virgules (e.g. important, soirée, info)"
+                        id="tags_doc"
+                        autocomplete="off"
+                        value="{{ old('tags') ?? ($post->tags ?? '') }}"
+                    />
 
                     <label class="input_groupe">
                         <p class="titre">* Description du post :</p>
@@ -59,16 +55,20 @@
                             Commande + Espace (Mac)
                         </p>
                         <p class="description">Au moins 10 caractères dans la description, et au plus 2500</p>
-                            <textarea name="description_md" id="description_md" class="input"
-                                rows="12">{{ old('description_md') ?? ($post->content ?? '') }}</textarea>
+                        <textarea name="description_md" id="description_md" class="input"
+                            rows="12">{{ old('description_md') ?? ($post->content ?? '') }}</textarea>
                     </label>
                 </div>
 
-
                 <div class="groupe card">
-                    <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($post) ? ($post?->banner?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
+                    <x-image_file
+                        :nameGrpFile="'Bannière'"
+                        :alea="'banniere'"
+                        :urlImg="isset($post) ? ($post?->banner?->url() ?? '') : ''"
+                        :displayMode="1"
+                        :suppMode="1"
+                    />
                 </div>
-
 
                 <details>
                     <summary>
@@ -102,23 +102,27 @@
                             </select>
                         </label>
 
-                        <label class="input_groupe">
-                            <p class="titre">Date de publication :</p>
-                            <input type="datetime-local" name="published_at" class="input" min="01-01-2023"
-                                max="12-31-2099"
-                                value="{{ old('published_at') ?? ($post->published_at ?? '') }}" />
-                        </label>
-                        <label class="input_groupe">
-                            <p class="titre">Date d'expiration :</p>
-                            <input type="datetime-local" name="archived_at" class="input"
-                                value="{{ old('archived_at') ?? ($post->archived_at ?? '') }}" min="2000-01-01"
-                                max="2100-12-31" />
-                        </label>
+                        <x-form-field
+                            label="Date de publication :"
+                            name="published_at"
+                            type="datetime-local"
+                            min="01-01-2023"
+                            max="12-31-2099"
+                            value="{{ old('published_at') ?? ($post->published_at ?? '') }}"
+                        />
+                        <x-form-field
+                            label="Date d'expiration :"
+                            name="archived_at"
+                            type="datetime-local"
+                            min="2000-01-01"
+                            max="2100-12-31"
+                            value="{{ old('archived_at') ?? ($post->archived_at ?? '') }}"
+                        />
 
                         <label class="input_groupe">
                             <p class="titre">Campus</p>
                             <p class="description">Post destiné aux étudiants de quel campus ?</p>
-                            <ul id="campus_id">
+                            <ul id="campus_id" class="choice-list">
                                 @foreach ($sites as $site)
                                     <li>
                                         <input type="checkbox" name="campus_id[]" value="{{ $site->id }}" id="campus_id_{{ $site->id }}"
@@ -133,7 +137,7 @@
                         <label class="input_groupe">
                             <p class="titre"> Collaboration </p>
                             <p class="description"> En collaboration avec quelle autre association ?</p>
-                            <ul name="entite_collab_id" spellcheck="false">
+                            <ul name="entite_collab_id" class="choice-list" spellcheck="false">
                                 @foreach ($entites as $entite)
                                 <li>
                                     <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
@@ -147,8 +151,9 @@
                 </details>
 
                 <span>* Les champs marqués d'une astérisque sont obligatoires</span>
-                <button type="submit" class="bouton primaire ombre_petite"
-                    style="float:right;"><span>{{ isset($post) ? 'MODIFIER' : 'CRÉER' }}</span></button>
+                <button type="submit" class="bouton primaire ombre_petite btn-align-end">
+                    <span>{{ isset($post) ? 'MODIFIER' : 'CRÉER' }}</span>
+                </button>
             </form>
         </section>
     </main>

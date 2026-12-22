@@ -1,5 +1,9 @@
-/* List styles imported by all pages */
+/* Styles importés par toutes les pages */
 @import "./importants/general";
 @import "./importants/variables.scss";
 @import "./importants/scrollbar";
 @import "./importants/icones.scss";
+@import "./base";
+@import "./layout";
+@import "./components";
+@import "./pages/erreur";

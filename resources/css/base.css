@@ -1,0 +1,26 @@
+/* Jetons communs : espacements, rayons, ombres, tailles de police */
+:root {
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 2rem;
+    --space-xl: 4rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.9375rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.25rem;
+}
+
+/* Alias déclarés sur body pour suivre body.light-theme */
+body {
+    --color-primary: var(--couleur_accentuation);
+    --color-secondary: var(--couleur_police_secondaire);
+    --color-text: var(--couleur_police_primaire);
+    --color-bg: var(--background-color);
+    --shadow-card: var(--ombre-card);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}

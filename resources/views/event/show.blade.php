@@ -11,7 +11,7 @@
     \Carbon\Carbon::setLocale('fr');
     $start = $event->started_at;
     $end = $event->ended_at;
-    $accent = null ?: '#cc3345'; //$event->entite->color_1 
+    $accent = null ?: '#cc3345'; //$event->entite->color_1
 
     // Date lisible : « samedi 14 mars 2026 » + horaires
     $multiDay = $start && $end && !$start->isSameDay((clone $end)->modify('-3 hours'));
@@ -25,12 +25,6 @@
     <main id="main-content">
         <article class="event-page groupe card" style="--event-accent: {{ $accent }};">
 
-            {{-- BANNIÈRE --}}
-            @if ($event->banner)
-                <figure class="event-banner">
-                    <img src="{{ $event->banner->url() }}" alt="">
-                </figure>
-            @endif
 
             {{-- TITRE --}}
             <header class="event-header">
@@ -65,6 +59,12 @@
                 </div>
             </header>
 
+            {{-- BANNIÈRE --}}
+            @if ($event->banner)
+                <figure class="event-banner">
+                    <img src="{{ $event->banner->url() }}" alt="">
+                </figure>
+            @endif
 
                 {{-- INFOS PRATIQUES --}}
                 <div class="event-infos" aria-label="Informations pratiques">

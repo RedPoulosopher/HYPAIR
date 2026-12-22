@@ -1,0 +1,31 @@
+/* Bouton retour */
+.back-bar {
+    display: flex;
+    margin-bottom: var(--space-md);
+}
+
+.back-bar .bouton {
+    flex: 1;
+    text-align: center;
+}
+
+/* Étiquette colorée par un fond SVG (sans attribut style) */
+.documentation .tag-colored {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.tag-background {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+@media (min-width: 768px) {
+    .back-bar .bouton {
+        flex: 0 0 auto;
+    }
+}

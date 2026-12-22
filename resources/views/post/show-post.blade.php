@@ -6,8 +6,8 @@
     <meta property="og:title" content="{{ $entite->nom }} - {{ $post->titre }}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="{{Request::url()}}" />
-    @if(count($post->bannieres) > 0)
-    <meta property="og:image" content="{{ url(Storage::url($post->bannieres[0]->path)) }}" />
+    @if (count($post->bannieres) > 0)
+        <meta property="og:image" content="{{ url(Storage::url($post->bannieres[0]->path)) }}" />
     @endif
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name " content="HypAIR" />
@@ -24,7 +24,6 @@
 @endpushonce
 
 @section('content')
-
     @php
         use App\Http\Controllers\PostController;
     @endphp
@@ -33,16 +32,8 @@
         <section class="section-content">
             <h1>Infos du post</h1>
 
-            <div style="display:flex;">
-                <a onclick="history.back()" class="bouton secondaire ombre_petite" style="margin:0 0 15px;">
-                    < Retour</a>
-
-
-                        <!--
-                       @if ($gerer_post)
-    <a href="/post/modifier/{{ $post->id }}" class="bouton tertiaire ombre_petite administrateur" style="margin:15px;">Modifier</a>
-    @endif
-                    -->
+            <div class="back-bar">
+                <a onclick="history.back()" class="bouton secondaire ombre_petite">&lt; Retour</a>
             </div>
 
             @if (Auth::check())
@@ -63,7 +54,12 @@
 
                             <div class="tags">
                                 @foreach ($post->tags as $tag)
-                                    <div class="tag" style="background-color: {{ $tag->couleur }};">{{ $tag->name }}</div>
+                                    <div class="tag tag-colored">
+                                        <svg class="tag-background" aria-hidden="true">
+                                            <rect width="100%" height="100%" fill="{{ $tag->couleur }}" />
+                                        </svg>
+                                        {{ $tag->name }}
+                                    </div>
                                 @endforeach
                             </div>
                             @if ($post->event)
@@ -76,7 +72,7 @@
 
                         <div class="img-container">
                             @foreach ($post->bannieres as $banniere)
-                                <img src="{{ Storage::url($banniere->path) }} " alt="bannière">
+                                <img src="{{ Storage::url($banniere->path) }}" alt="bannière">
                             @endforeach
                         </div>
                         <div class="description">

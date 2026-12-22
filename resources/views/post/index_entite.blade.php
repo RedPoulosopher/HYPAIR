@@ -12,7 +12,6 @@
 @endpushonce
 
 @section('content')
-
     <main id="main-content">
         <section>
             <h1><span class="icon-security-safe" title="page réservée aux administrateurs"></span>Posts</h1>
@@ -21,14 +20,7 @@
             @endif
             <div class="section-content">
                 @csrf
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
-
+                <x-form-errors />
 
                 <div class="create-btn-container">
                     <a href="post/create" class="bouton tertiaire ombre_petite administrateur">
@@ -44,8 +36,7 @@
                             <li>
                                 <x-post :post="$post" :id="$post->uid" />
 
-                                <a href="post/modifier/<?= $post->uid ?>" class="bouton_action"
-                                    style="color:black; border-color:black;">
+                                <a href="post/modifier/{{ $post->uid }}" class="bouton_action edit-action">
                                     <i class="fa-solid fa-pen-to-square fa-lg"></i>
                                 </a>
 
@@ -64,16 +55,17 @@
                         <div class="contenu_doc" id="contenu_doc">
                             <h2>Attention !</h2>
                             <p id="message">Vous êtes sur le point de supprimer un post. </p>
-                            <p style='font-style:italic;'>Cette action est irréversible.</p>
+                            <p class="warning-note">Cette action est irréversible.</p>
                         </div>
 
-                        <div style="display:flex;">
+                        <div class="popup-actions">
                             <div id="gerer"></div>
-                            <p class="bouton secondaire info_bouton ombre_petite" style="margin:15px;">Annuler</p>
+                            <p class="bouton secondaire info_bouton ombre_petite popup-button">Annuler</p>
                         </div>
-
                     </div>
                 </div>
+            </div>
+        </section>
     </main>
 
     <script>
@@ -107,7 +99,7 @@
             document.getElementById("gerer").innerHTML += `
             <form method="POST" action="post/suppression/${ posts[index_post]['uid']}">
                 @csrf
-                <button type="submit" name="uid" value=${posts[index_post]['uid']} class="bouton ombre_petite administrateur" style="margin:15px;">Valider</button>
+                <button type="submit" name="uid" value=${posts[index_post]['uid']} class="bouton ombre_petite administrateur popup-button">Valider</button>
             </form>`;
             document.getElementById("message").innerText += " Voulez-vous vraiment supprimer : « " + posts[
                 index_post]["title"] + " » ?";

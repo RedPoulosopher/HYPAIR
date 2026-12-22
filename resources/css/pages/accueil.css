@@ -1,0 +1,38 @@
+/* Services présentés en grille de cartes */
+.services-wrapper.services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+    justify-content: center;
+    gap: var(--space-md);
+    width: 100%;
+}
+
+.services-grid .service {
+    width: auto;
+    margin: 0;
+    padding: var(--space-md);
+    text-align: center;
+    background: var(--grey);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--ombre-card);
+    transition: transform 0.15s ease;
+}
+
+.services-grid .service:hover,
+.services-grid .service:focus-visible {
+    transform: translateY(-0.25rem);
+}
+
+.services-grid .service .logo {
+    background: var(--background-color);
+}
+
+/* Actualités et messages vides */
+.article-wrapper {
+    gap: var(--space-md);
+}
+
+.empty-state {
+    width: 100%;
+    padding: var(--space-lg);
+}

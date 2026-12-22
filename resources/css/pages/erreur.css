@@ -1,0 +1,78 @@
+/* Pages d'erreur */
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 100vw;
+    min-height: 100vh;
+    padding: 0 5vw;
+}
+
+.error-code {
+    font-family: "GearsOfPeace";
+    font-size: 3.5em;
+}
+
+.error-back {
+    width: 100%;
+    margin-top: var(--space-xl);
+}
+
+/* Maintenance (503) */
+.maintenance svg {
+    width: 300px;
+    max-width: 60vw;
+    margin: 2.5rem auto;
+}
+
+.maintenance h2 {
+    text-align: center;
+}
+
+.maintenance p {
+    max-width: 50rem;
+    text-align: center;
+    line-height: 1.5em;
+    color: var(--couleur_police_secondaire);
+}
+
+.maintenance a {
+    font-weight: var(--fw-bold);
+    color: var(--couleur_police_primaire);
+}
+
+#nuage {
+    fill: none;
+    stroke: #a90000;
+    stroke-linecap: round;
+    stroke-miterlimit: 10;
+    stroke-width: 25px;
+    stroke-dasharray: 2030;
+    stroke-dashoffset: 2030;
+    animation: dash 5s ease-in-out infinite;
+}
+
+@keyframes dash {
+    50% {
+        stroke-dashoffset: 0;
+    }
+
+    100% {
+        stroke-dashoffset: -2030;
+    }
+}
+
+@media (min-width: 768px) {
+    .error-code {
+        font-size: 5em;
+    }
+
+    .error-back {
+        width: auto;
+    }
+
+    .maintenance h2 {
+        font-size: 1.5em;
+    }
+}

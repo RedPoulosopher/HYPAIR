@@ -11,7 +11,6 @@
 @endpushonce
 
 @section('content')
-
     <main id="main-content">
         <section>
             <h1><span class="icon-security-safe" title="page réservée aux administrateurs"></span>Évènements</h1>
@@ -20,14 +19,7 @@
             @endif
             <div class="section-content">
                 @csrf
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
-
+                <x-form-errors />
 
                 <div class="create-btn-container">
                     <a href="event/create" class="bouton tertiaire ombre_petite administrateur">
@@ -38,7 +30,7 @@
                 <h2>Liste des évènements :</h2>
                 @if (count($evenements) != 0)
                     <div class="table card">
-                        <table style="text-align: center;">
+                        <table>
                             <thead>
                                 <tr>
                                     <th>Titre</th>
@@ -54,16 +46,13 @@
                             <tbody>
                                 @foreach ($evenements as $evenement)
                                     <tr>
-                                        <td><?= $evenement['title'] ?></td>
-                                        <td><?= $evenement['started_at'] ?></td>
-                                        <td><?= $evenement['ended_at'] ?></td>
-                                        <td><?= $evenement['lieu'] ?></td>
-
-                                        <td><?= $evenement['validation_status'] ?></td>
-
+                                        <td>{{ $evenement['title'] }}</td>
+                                        <td>{{ $evenement['started_at'] }}</td>
+                                        <td>{{ $evenement['ended_at'] }}</td>
+                                        <td>{{ $evenement['lieu'] }}</td>
+                                        <td>{{ $evenement['validation_status'] }}</td>
                                         <td>
-                                            <a href="event/modifier/<?= $evenement['uid'] ?>" class="bouton_action"
-                                                style="color:black; border-color:black;">
+                                            <a href="event/modifier/{{ $evenement['uid'] }}" class="bouton_action edit-action">
                                                 <i class="fa-solid fa-pen-to-square fa-lg"></i>
                                             </a>
                                         </td>
@@ -72,7 +61,6 @@
                                                 <i class="fa-solid fa-trash fa-lg"></i>
                                             </span>
                                         </td>
-
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -83,69 +71,23 @@
                 @endif
 
 
-                {{-- @if ($entite == 'bde' && in_array(13, $entite_user) && $gerer_evenement == 1)
-                    <div class="groupe card">
-                        <h2>Liste des évènements en attente de validation</h2>
-
-                        @if (count($evenements_attente_validation) != 0)
-                        <table style="text-align: center;">
-                                <thead>
-                                    <tr>
-                                        <th>Entités</th>
-                                        <th>Titre</th>
-                                        <th>Début</th>
-                                        <th>Fin</th>
-                                        <th>Lieu</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($evenements_attente_validation as $evenement)
-                                    @if ($evenement['validation'] == 0)
-                                    <tr>
-                                        <td><?= $evenement['nom'] ?></td>
-                                        <td><?= $evenement['titre'] ?></td>
-                                        <td><?= $evenement['temps_debut'] ?></td>
-                                        <td><?= $evenement['temps_fin'] ?></td>
-                                        <td><?= $evenement['lieu'] ?></td>
-
-                                        <td>
-                                            <a href="/<?= $evenement['uid'] ?>/entite/evenement/<?= $evenement['slug'] ?>" class="secondaire bouton bouton_action ombre_petite administrateur" style="color:black; border-color:black;">Detail</a><form method="POST" action="/bde/entite/evenement/validation">
-                                                @csrf
-                                                <button type="submit" name="id" value="<?= $evenement['id'] ?>" class="secondaire bouton bouton_action ombre_petite administrateur" style="color:green; border-color:green;">Valider</button>
-                                            </form>
-                                            <p class="suppression_bde secondaire bouton bouton_action ombre_petite administrateur">Supprimer</p>
-                                        </td>
-
-                                    </tr>
-                                    @endif
-                                    @endforeach
-                                </tbody>
-                        </table>
-                        @else
-                        <h4>Il n'y a aucun évènement en attente de validation !</h4>
-                        @endif
-                    </div>
-                </section>
-                @endif --}}
-
-
                 <div id="info" class="popup">
                     <div class="documentation card">
                         <div class="contenu_doc" id="contenu_doc">
                             <h2>Attention !</h2>
                             <p id="message">Vous êtes sur le point de supprimer un évènement. </p>
-                            <p style='font-style:italic;'>Cette action est irréversible.</p>
+                            <p class="warning-note">Cette action est irréversible.</p>
                         </div>
 
-                        <div style="display:flex;">
+                        <div class="popup-actions">
                             <div id="gerer"></div>
-                            <p class="bouton secondaire info_bouton ombre_petite" style="margin:15px;">Annuler</p>
+                            <p class="bouton secondaire info_bouton ombre_petite popup-button">Annuler</p>
                         </div>
-
                     </div>
                 </div>
+            </div>
+        </section>
     </main>
-
 
     <script>
         events = {!! json_encode($evenements) !!}
@@ -178,7 +120,7 @@
             document.getElementById("gerer").innerHTML += `
             <form method="POST" action="event/suppression/${ events[index_event]['uid']}">
                 @csrf
-                <button type="submit" name="uid" value=${events[index_event]['uid']} class="bouton ombre_petite administrateur" style="margin:15px;">Valider</button>
+                <button type="submit" name="uid" value=${events[index_event]['uid']} class="bouton ombre_petite administrateur popup-button">Valider</button>
             </form>`;
             document.getElementById("message").innerText += " Voulez-vous vraiment supprimer : « " + events[
                 index_event]["title"] + " » ?";

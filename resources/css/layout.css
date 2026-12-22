@@ -1,0 +1,5 @@
+/* Page sans barre de navigation */
+.page-wrapper {
+    padding-top: 1.875rem;
+    padding-left: inherit;
+}

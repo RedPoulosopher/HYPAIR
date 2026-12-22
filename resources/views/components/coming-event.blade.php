@@ -1,7 +1,20 @@
 @vite(['resources/css/evenements/event.scss'])
 
 <a href="/{{ $event->entite_uid }}/entite/evenement/{{ $event->uid }}" class="event-card card">
-    <h4>{{ $event->title }} <span>• {{ $event->entite->name }}</span></h4>
+    <div class="event-header">
+        <div class="event-avatar">
+            <img
+                src="{{ $event->entite->getLogo?->url() }}"
+                alt="Logo {{ $event->entite->nom }}"
+                loading="lazy"
+            >
+        </div>
+
+        <div class="event-heading">
+            <h4>{{ $event->title }}</h4>
+            <span>{{ $event->entite->name }}</span>
+        </div>
+    </div>
 
     @php
         \Carbon\Carbon::setLocale('fr');

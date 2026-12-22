@@ -1,0 +1,58 @@
+/* Bouton en fin de formulaire : pleine largeur sur mobile */
+.btn-align-end {
+    width: 100%;
+    margin-top: var(--space-md);
+}
+
+/* Liens placés sous un formulaire */
+.form-footer {
+    margin-top: var(--space-xl);
+}
+
+@media (min-width: 768px) {
+    .btn-align-end {
+        float: right;
+        width: auto;
+        margin-top: 0;
+    }
+}
+
+/* Indicateur de chargement */
+#loading-icon {
+    display: block;
+    animation: rotate 1s linear infinite;
+}
+
+#loading-icon circle {
+    fill: none;
+    stroke: var(--couleur_accentuation_air);
+    stroke-width: 2;
+    stroke-dasharray: 50 50;
+    stroke-dashoffset: -62.5;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Carte de la barre latérale */
+.sidebar-card {
+    padding: var(--space-md);
+}
+
+@media (min-width: 1024px) {
+    .sidebar-card {
+        padding: var(--space-lg) var(--space-md);
+    }
+}
+
+/* Les évènements restent distincts de la carte qui les contient */
+.sidebar-card .event-card {
+    background: var(--background-color);
+}

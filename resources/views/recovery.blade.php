@@ -1,74 +1,39 @@
-@extends('layouts.vide')
+@extends('layouts.auth')
 
 @section('titre', 'Récupérer compte')
 
-@pushonce('styles')
-    @vite([
-        'resources/css/formulaire.scss',
-    ])
-@endpushonce
+@section('intro', 'Bienvenue ! Remplissez le formulaire ci-dessous pour accéder à votre compte.')
 
-@section('content')
+@section('auth-content')
+    <form method="POST" action="{{ route('recovery') }}">
+        @csrf
 
-    <main id="main-content">
-        <section>
-            <h1>Récupérer compte</h1>
+        <h2>Identification</h2>
 
-            <p class="explication">
-                Bienvenue ! Remplissez le formulaire ci-dessous pour accéder à votre compte.
-            </p>
+        <div class="groupe card">
+            <x-form-field
+                label="Adresse e-mail :"
+                name="email"
+                type="email"
+                autocomplete="username"
+                value="{{ old('email') }}"
+                required
+                autofocus
+            />
 
-            <form method="POST" action="{{ route('recovery') }}">
-                @csrf
+            <x-form-errors />
 
-                {{-- Identification --}}
-                <h2>Identification</h2>
+            @if (session('success'))
+                <div class="succes">{{ session('success') }}</div>
+            @endif
+        </div>
 
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">Adresse e-mail :</p>
-                        <input
-                            type="email"
-                            name="email"
-                            class="input"
-                            required
-                            autofocus
-                            autocomplete="username"
-                            value="{{ old('email') }}"
-                        />
-                    </label>
+        <p>
+            <a href="{{ route('login') }}" class="couleur">Mot de passe connue ?</a>
+        </p>
 
-
-                    {{-- Messages d'erreur --}}
-                    @if ($errors->any())
-                        <div class="erreurs">
-                            @foreach ($errors->all() as $error)
-                                <div>{{ $error }}</div>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    {{-- Message de succès --}}
-                    @if (session('success'))
-                        <div class="succes">
-                            {{ session('success') }}
-                        </div>
-                    @endif
-                </div>
-
-                <p>
-                    <a href="{{ route('login') }}" class="couleur">
-                        Mot de passe connue ?
-                    </a>
-                </p>
-
-                <button type="submit" class="bouton primaire ombre_petite"
-                    style="float:right;">
-                    <span>ENVOYER</span>
-                </button>
-            </form>
-
-        </section>
-    </main>
-
+        <button type="submit" class="bouton primaire ombre_petite btn-align-end">
+            <span>ENVOYER</span>
+        </button>
+    </form>
 @endsection

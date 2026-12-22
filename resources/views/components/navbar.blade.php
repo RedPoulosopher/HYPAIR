@@ -1,14 +1,12 @@
 {{-- Component de la barre de navigation principale (celle du haut) --}}
 
 <nav id="navbar" class="campagnes">
-
     <div id="logo">
         <a href="/" id="logo-img">
             <img src="{{ Vite::Image('logo_air.png') }}" alt="Une création originale de l'AIR">
         </a>
         <a href="/" id="logo-text">
             <h1>Hyp<span>AIR</span></h1>
-
         </a>
     </div>
 
@@ -31,7 +29,7 @@
                 <li id="profile-button" class="menu-button">
                     <a href="/home">
                         <p>Profil</p>
-                        <img id="photo_lien_profil" src="{{ Auth::user()->chemin_photo_de_profil }}" />
+                        <img id="photo_lien_profil" src="{{ Auth::user()->chemin_photo_de_profil }}" alt="">
                     </a>
                 </li>
             @else
@@ -39,7 +37,7 @@
             @endif
         </ul>
         <div id="services">
-            <x-all_service></x-all_service>
+            <x-all_service />
         </div>
     </div>
 
@@ -58,7 +56,6 @@
             hamburgerMenuOpened = !hamburgerMenuOpened;
             menu.classList.toggle("active");
             navContent.classList.toggle("active");
-
         }
     </script>
 </nav>

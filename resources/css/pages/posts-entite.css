@@ -1,0 +1,30 @@
+/* Liste et actions */
+.create-btn-container .bouton {
+    display: block;
+}
+
+#posts-list .edit-action {
+    color: black;
+    border-color: black;
+}
+
+/* Fenêtre de confirmation */
+#info .warning-note {
+    font-style: italic;
+}
+
+.popup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+#info .popup-button {
+    margin: var(--space-md);
+}
+
+@media (min-width: 768px) {
+    .create-btn-container .bouton {
+        display: inline-block;
+    }
+}

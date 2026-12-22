@@ -1,164 +1,146 @@
-@extends('layouts.vide')
+@extends('layouts.auth')
 
 @section('titre', 'Créer un compte')
 
-@pushonce('styles')
-    @vite([
-        'resources/css/formulaire.scss',
-    ])
-@endpushonce
+@section('intro', 'Bienvenue ! Remplissez le formulaire ci-dessous pour créer votre compte.')
 
-@section('content')
+@section('auth-content')
+    <form method="POST" action="{{ route('register') }}">
+        @csrf
 
-    <main id="main-content">
-        <section>
-            <h1>Créer un compte</h1>
+        <x-form-errors />
 
-            <p class="explication">
-                Bienvenue ! Remplissez le formulaire ci-dessous pour créer votre compte.
-            </p>
+        <h2>Informations personnelles</h2>
 
-            <form method="POST" action="{{ route('register') }}">
-                @csrf
+        <div class="groupe card">
+            <x-form-field
+                label="* Nom :"
+                name="nom"
+                autocomplete="family-name"
+                value="{{ old('nom') }}"
+                required
+            />
 
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
+            <x-form-field
+                label="* Prénom :"
+                name="prenom"
+                autocomplete="given-name"
+                value="{{ old('prenom') }}"
+                required
+            />
 
-                {{-- Informations personnelles --}}
-                <h2>Informations personnelles</h2>
+            <x-form-field
+                label="Autres prénoms :"
+                name="prenoms"
+                autocomplete="off"
+                value="{{ old('prenoms') }}"
+            />
 
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Nom :</p>
-                        <input type="text" name="nom" class="input" required
-                            autocomplete="family-name"
-                            value="{{ old('nom') }}" />
-                    </label>
+            <x-form-field
+                label="Pronoms :"
+                name="pronoms"
+                placeholder="Ex : il/lui, elle, iel..."
+                value="{{ old('pronoms') }}"
+            />
 
-                    <label class="input_groupe">
-                        <p class="titre">* Prénom :</p>
-                        <input type="text" name="prenom" class="input" required
-                            autocomplete="given-name"
-                            value="{{ old('prenom') }}" />
-                    </label>
+            <x-form-field
+                label="* Date de naissance :"
+                name="date_naissance"
+                type="date"
+                value="{{ old('date_naissance') }}"
+                required
+            />
+        </div>
 
-                    <label class="input_groupe">
-                        <p class="titre">Autres prénoms :</p>
-                        <input type="text" name="prenoms" class="input" autocomplete="off"
-                            value="{{ old('prenoms') }}" />
-                    </label>
+        <h2>Coordonnées</h2>
 
-                    <label class="input_groupe">
-                        <p class="titre">Pronoms :</p>
-                        <input type="text" name="pronoms" class="input"
-                            placeholder="Ex : il/lui, elle, iel..."
-                            value="{{ old('pronoms') }}" />
-                    </label>
+        <div class="groupe card">
+            <x-form-field
+                label="* Adresse e-mail :"
+                name="email"
+                type="email"
+                description="Seulement email en @etu.imt-nord-europe.fr"
+                autocomplete="email"
+                value="{{ old('email') }}"
+                required
+            />
 
-                    <label class="input_groupe">
-                        <p class="titre">* Date de naissance :</p>
-                        <input type="date" name="date_naissance" class="input" required
-                            value="{{ old('date_naissance') }}" />
-                    </label>
+            <x-form-field
+                label="Numéro de téléphone :"
+                name="num_tel"
+                type="tel"
+                autocomplete="tel"
+                value="{{ old('num_tel') }}"
+            />
+
+            <x-form-field
+                label="Mon adresse :"
+                name="address"
+                description="écrie ta résidence et ton numéro de chambre"
+                autocomplete="off"
+                value="{{ old('address') }}"
+            />
+        </div>
+
+        <h2>Sécurité</h2>
+
+        <div class="groupe card">
+            <x-form-field
+                label="* Mot de passe :"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+            />
+
+            <x-form-field
+                label="* Confirmation du mot de passe :"
+                name="password_confirmation"
+                type="password"
+                autocomplete="new-password"
+                required
+            />
+        </div>
+
+        <h2>Validation</h2>
+
+        <div class="groupe card">
+            <label class="input_groupe">
+                <p class="titre">Conditions d'utilisation et confidentialité</p>
+
+                <div>
+                    <input
+                        type="checkbox"
+                        name="accept_cgu"
+                        id="accept_cgu"
+                        value="1"
+                        required
+                        @checked(old('accept_cgu'))
+                    >
+
+                    <span>
+                        J'ai lu et j'accepte les
+                        <a href="{{ route('cgu') }}" target="_blank" rel="noopener noreferrer" class="couleur">
+                            conditions générales d'utilisation
+                        </a>
+                        et reconnais avoir pris connaissance de la
+                        <a href="{{ route('confidentialite') }}" target="_blank" rel="noopener noreferrer" class="couleur">
+                            politique de confidentialité
+                        </a>.
+                    </span>
                 </div>
+            </label>
+        </div>
 
-                {{-- Contact --}}
-                <h2>Coordonnées</h2>
+        <span>* Les champs marqués d'une astérisque sont obligatoires</span>
 
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Adresse e-mail :</p>
-                        <p class="description">Seulement email en @etu.imt-nord-europe.fr</p>
-                        <input type="email" name="email" class="input" required
-                            autocomplete="email"
-                            value="{{ old('email') }}" />
-                    </label>
+        <button type="submit" class="bouton primaire ombre_petite btn-align-end">
+            <span>CRÉER MON COMPTE</span>
+        </button>
+    </form>
 
-                    <label class="input_groupe">
-                        <p class="titre">Numéro de téléphone :</p>
-                        <input type="tel" name="num_tel" class="input"
-                            autocomplete="tel"
-                            value="{{ old('num_tel') }}" />
-                    </label>
-
-                    <label class="input_groupe">
-                        <p class="titre">Mon adresse :</p>
-                        <p class="description">écrie ta résidence et ton numéro de chambre</p>
-                        <input type="text" name="address" class="input"
-                            autocomplete="off"
-                            value="{{ old('address') }}" />
-                    </label>
-                </div>
-
-                {{-- Sécurité --}}
-                <h2>Sécurité</h2>
-
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Mot de passe :</p>
-                        <input type="password" name="password" class="input" required
-                            autocomplete="new-password"/>
-                    </label>
-
-                    <label class="input_groupe">
-                        <p class="titre">* Confirmation du mot de passe :</p>
-                        <input type="password" name="password_confirmation" class="input" required
-                            autocomplete="new-password"/>
-                    </label>
-                </div>
-
-                {{-- Validation --}}
-                <h2>Validation</h2>
-
-                <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">Conditions d'utilisation et confidentialité</p>
-
-                        <div>
-                            <input
-                                type="checkbox"
-                                name="accept_cgu"
-                                id="accept_cgu"
-                                value="1"
-                                required
-                                @checked(old('accept_cgu'))
-                            >
-
-                            <span>
-                                J'ai lu et j'accepte les
-                                <a href="{{ route('cgu') }}" target="_blank" rel="noopener noreferrer" class="couleur">
-                                    conditions générales d'utilisation
-                                </a>
-                                et reconnais avoir pris connaissance de la
-                                <a href="{{ route('confidentialite') }}" target="_blank" rel="noopener noreferrer" class="couleur">
-                                    politique de confidentialité
-                                </a>.
-                            </span>
-                        </div>
-                    </label>
-                </div>
-
-                <span>* Les champs marqués d'une astérisque sont obligatoires</span>
-
-                <button type="submit" class="bouton primaire ombre_petite"
-                    style="float:right;">
-                    <span>CRÉER MON COMPTE</span>
-                </button>
-
-            </form>
-
-            <p style="margin-top: 4rem;">
-                J'ai un compte :
-                <a href="{{ route('login') }}" class="couleur">
-                    Me connecter
-                </a>
-            </p>
-        </section>
-    </main>
-
+    <p class="form-footer">
+        J'ai un compte :
+        <a href="{{ route('login') }}" class="couleur">Me connecter</a>
+    </p>
 @endsection

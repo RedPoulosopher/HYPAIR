@@ -1,0 +1,14 @@
+/* Listes de cases à cocher : 1 colonne sur mobile, 2 sur tablette */
+.choice-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .choice-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

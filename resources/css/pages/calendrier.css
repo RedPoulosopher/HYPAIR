@@ -1,0 +1,25 @@
+#date {
+    text-align: center;
+}
+
+#calendrier .jour#today {
+    border: 1px solid var(--couleur_accentuation);
+    box-shadow: 0 0 7px;
+    background-color: rgba(127, 127, 127, 0.30);
+}
+
+/* La couleur de l'évènement est dessinée par le SVG de fond */
+.evenement {
+    overflow: hidden;
+}
+
+.popup .popup-actions {
+    display: flex;
+}
+
+#gerer .details-button {
+    margin-top: 10px;
+    background-color: var(--light-grey);
+    color: var(--couleur_police_primaire);
+    border: none;
+}

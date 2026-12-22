@@ -1,0 +1,10 @@
+.about-card {
+    width: 100%;
+    padding: var(--space-md);
+}
+
+@media (min-width: 768px) {
+    .about-card {
+        padding: var(--space-lg);
+    }
+}

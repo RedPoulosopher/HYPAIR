@@ -5,16 +5,15 @@
 </div>
 
 <script>
-  const btn = document.querySelector("#bascule-theme");
-  btn.addEventListener("click", function () {
-    ancien_theme = localStorage.getItem("theme") || 'dark';//Default is dark
-    if(ancien_theme=="dark"){
-      theme = "light"
-    }else{
-      theme = "dark"
-    }
-    set_theme(theme)
-    localStorage.setItem("theme", theme);
-  });
-
+    const btn = document.querySelector("#bascule-theme");
+    btn.addEventListener("click", function () {
+        ancien_theme = localStorage.getItem("theme") || 'dark';//Default is dark
+        if (ancien_theme == "dark") {
+            theme = "light"
+        } else {
+            theme = "dark"
+        }
+        set_theme(theme)
+        localStorage.setItem("theme", theme);
+    });
 </script>

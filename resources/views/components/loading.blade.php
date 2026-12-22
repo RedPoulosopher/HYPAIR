@@ -1,22 +1,3 @@
-<div id="loading-icon" style="width:{{$size}}px; height:{{$size}}px; margin: {{$size/3}}px;"></div>
-
-<style>
-    #loading-icon{
-        display: block;
-        border-radius: 100%;
-        border: 2px solid var(--couleur_accentuation_air);
-        border-left-color: transparent;
-        border-bottom-color: transparent;
-        animation: rotate 1s linear infinite;
-    }
-
-    @keyframes rotate{
-        from {
-            transform: rotate(0);
-        }
-
-        to{
-            transform: rotate(360deg);
-        }
-    }
-</style>
+<svg id="loading-icon" width="{{ $size * 5 / 3 }}" height="{{ $size * 5 / 3 }}" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="20" cy="20" r="11" pathLength="100" />
+</svg>

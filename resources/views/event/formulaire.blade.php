@@ -15,45 +15,47 @@
 @endpushonce
 
 @section('content')
-
     <main id="main-content">
         <section>
             <h1><span class="icon-security-safe" title="page réservée aux administrateurs"></span>{{ isset($event) ? 'Editer un évènement' : 'Créer un évènement' }}</h1>
             @if (Session::has('success'))
                 <p class="explication">Bienvenue ! Ici vous pourrez créer un évènement.</p>
             @endif
-            <form method="POST"  enctype="multipart/form-data">
+            <form method="POST" enctype="multipart/form-data">
                 @csrf
-                @if ($errors->any())
-                    <div class="erreurs">
-                        @foreach ($errors->all() as $error)
-                            <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                @endif
+                <x-form-errors />
+
                 <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Titre :</p>
-                            <input type="text" autocomplete="off" name="title" class="input" id="titre_doc" required
-                                value="{{ old('title') ?? ($event->title ?? '') }}" />
-                    </label>
+                    <x-form-field
+                        label="* Titre :"
+                        name="title"
+                        id="titre_doc"
+                        autocomplete="off"
+                        value="{{ old('title') ?? ($event->title ?? '') }}"
+                        required
+                    />
                 </div>
 
                 <div class="groupe card">
-                    <label class="input_groupe">
-                        <p class="titre">* Début de l'évènement :</p>
-                        <input type="datetime-local" name="started_at" class="input" min="01-01-2023"
-                            max="12-31-2099"
-                            value="{{ old('started_at') ?? ($event->started_at ?? '') }}" required/>
-                    </label>
-                    <label class="input_groupe">
-                        <p class="titre">* Fin de l'évènement:</p>
-                        <input type="datetime-local" name="ended_at" class="input"
-                            value="{{ old('ended_at') ?? ($event->ended_at ?? '') }}" min="2000-01-01"
-                            max="2100-12-31" required/>
-                    </label>
+                    <x-form-field
+                        label="* Début de l'évènement :"
+                        name="started_at"
+                        type="datetime-local"
+                        min="01-01-2023"
+                        max="12-31-2099"
+                        value="{{ old('started_at') ?? ($event->started_at ?? '') }}"
+                        required
+                    />
+                    <x-form-field
+                        label="* Fin de l'évènement:"
+                        name="ended_at"
+                        type="datetime-local"
+                        min="2000-01-01"
+                        max="2100-12-31"
+                        value="{{ old('ended_at') ?? ($event->ended_at ?? '') }}"
+                        required
+                    />
                 </div>
-
 
                 @php
                     $reflection = new ReflectionEnum(\App\Enums\ValidationStatusEvent::class);
@@ -70,12 +72,10 @@
                     </label>
                 </div>
 
-
                 <details>
                     <summary>
                         <h2>Options avancées</h2>
                     </summary>
-
 
                     <div class="groupe card">
                         <label class="input_groupe">
@@ -110,7 +110,7 @@
                         <label class="input_groupe">
                             <p class="titre"> Collaboration </p>
                             <p class="description"> En collaboration avec quelle autre association ?</p>
-                            <ul name="entite_collab_id" spellcheck="false">
+                            <ul name="entite_collab_id" class="choice-list" spellcheck="false">
                                 @foreach ($entites as $entite)
                                 <li>
                                     <input type="checkbox" name="entite_collab_id[]" value="{{ $entite->uid }}"
@@ -123,16 +123,24 @@
                     </div>
 
                     <div class="groupe card">
-                        <x-image_file :nameGrpFile="'Bannière'" :alea="'banniere'" :urlImg="isset($event) ? ($event?->banner?->url() ?? '') : ''" :displayMode="1" :suppMode="1"/>
+                        <x-image_file
+                            :nameGrpFile="'Bannière'"
+                            :alea="'banniere'"
+                            :urlImg="isset($event) ? ($event?->banner?->url() ?? '') : ''"
+                            :displayMode="1"
+                            :suppMode="1"
+                        />
                     </div>
 
                     <div class="groupe card">
-                        <label class="input_groupe">
-                            <p class="titre">Tags :</p>
-                            <p class="description">Séparez les tags par des virgules (e.g. important, soirée, info)</p>
-                            <input type="text" name="tags" autocomplete="off" class="input" id="tags_doc"
-                                value="{{ old('tags') ?? ( $event->tags ?? '') }}" />
-                        </label>
+                        <x-form-field
+                            label="Tags :"
+                            name="tags"
+                            description="Séparez les tags par des virgules (e.g. important, soirée, info)"
+                            id="tags_doc"
+                            autocomplete="off"
+                            value="{{ old('tags') ?? ($event->tags ?? '') }}"
+                        />
                     </div>
 
                     <div class="groupe card">
@@ -165,7 +173,6 @@
                         </label>
                     </div>
 
-
                     <div class="groupe card">
                         <label class="input_groupe">
                             <p class="titre">Date de publication :</p>
@@ -179,7 +186,6 @@
                             @endempty
                         </label>
                     </div>
-
 
                     <div class="groupe card">
                         <label class="input_groupe">
@@ -202,7 +208,7 @@
                         <label class="input_groupe">
                             <p class="titre">Campus</p>
                             <p class="description">Évènement destiné aux étudiants de quel campus ?</p>
-                            <ul id="campus_id">
+                            <ul id="campus_id" class="choice-list">
                                 @foreach ($sites as $site)
                                     <li>
                                         <input type="checkbox" name="campus_id[]" value="{{ $site->id }}" id="campus_id_{{ $site->id }}"
@@ -218,16 +224,15 @@
 
                 </details>
 
-
                 <span>* Les champs marqués d'une astérisque sont obligatoires</span>
-                <button type="submit" class="bouton primaire ombre_petite"
-                    style="float:right;"><span>{{ isset($event) ? 'MODIFIER' : 'CRÉER' }}</span></button>
+                <button type="submit" class="bouton primaire ombre_petite btn-align-end">
+                    <span>{{ isset($event) ? 'MODIFIER' : 'CRÉER' }}</span>
+                </button>
             </form>
         </section>
     </main>
 
 @endsection
-
 
 @pushonce('end-scripts')
     <script>

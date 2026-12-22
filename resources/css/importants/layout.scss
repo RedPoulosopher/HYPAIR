@@ -1,35 +1,83 @@
-//Add 1 column and gap
+// Layout principal
 #content {
-    grid-template-columns: 3fr 1fr;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
     gap: 45px 5vw;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    > * {
+        min-width: 0;
+        max-width: 100%;
+    }
 }
 
 @import '../components/calendrier-sidebar.scss';
 
-//Content on the right
+// Sidebar
 #side-bar {
     grid-column: 2;
     grid-row: 1;
+    min-width: 0;
+    max-width: 100%;
 }
 
+// Éviter les débordements
+* {
+    box-sizing: border-box;
+}
+
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+// Tablettes
 @media screen and (max-width: 1250px) {
     #content {
         gap: 35px 3vw;
     }
 }
 
+// Mobiles
 @media screen and (max-width: 1080px) {
     #content {
-        grid-template-columns: 1fr;
-        gap: 35px 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 25px 0;
     }
 
     #side-bar {
         grid-column: 1;
         grid-row: 2;
+        width: 100%;
     }
 
     footer {
         grid-row: 3;
     }
 }
+
+// Petits téléphones (360px)
+@media screen and (max-width: 400px) {
+    #content {
+        gap: 20px 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    #side-bar {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+// Sécurité contre le scroll horizontal
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+

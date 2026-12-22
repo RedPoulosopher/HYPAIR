@@ -135,6 +135,12 @@ class ReseauxSociauxSeeder extends Seeder
                 'placeholder_entite' => 'https://mastodon.social/@{account}',
                 'placeholder_user' => 'https://mastodon.social/@{username}',
             ],[
+                'nom' => 'IBAN',
+                'color' => '#007722',
+                'font_color' => '#000000',
+                'placeholder_entite' => 'iban',
+                'placeholder_user' => 'iban',
+            ],[
                 'nom' => 'Plus',
                 'color' => '#444444',
                 'font_color' => '#FFFFFF',

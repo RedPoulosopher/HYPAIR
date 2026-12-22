@@ -42,6 +42,10 @@
         border-bottom: var(--border);
         border-right: var(--border);
 
+        &.weekend {
+            background-color: rgba(43, 38, 98, 0.25);
+        }
+
         .num-jour {
             padding: 3px 8px 0;
         }
@@ -146,12 +150,14 @@
         /* Firefox */
 
         .jour {
-            height: min-content;
+            height: 100%;
+            min-height: max-content;
             margin: auto 2%;
             display: flex;
             flex-direction: row;
             padding: 5px 8px 5px 0;
             border: none;
+
 
             &:nth-child(7n + 1) {
                 border: none;

@@ -64,6 +64,10 @@ ul#posts-list {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: auto auto;
 
+        .post-tag{
+            grid-template-columns:none;
+        }
+
         &:not(:last-child) {
             border-bottom: 1px solid var(--grey);
         }

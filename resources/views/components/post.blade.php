@@ -20,11 +20,15 @@
                 @if ($post->entite_collab->isNotEmpty())
                     avec {{ $post->entite_collab->pluck('name')->join(', ', ' et ') }}
                 @endif
-                @isset($post->created_at)
-                    <time datetime="{{ $post->created_at->toIso8601String() }}">
-                        {{ $post->created_at->diffForHumans() }}
+                @if(isset($post->published_at) && $post->published_at<now())
+                    <time datetime="{{ $post->published_at->toIso8601String() }}">
+                        {{ $post->published_at->diffForHumans() }}
                     </time>
-                @endisset
+                @else
+                    <time datetime="">
+                        pas publiée
+                    </time>
+                @endif
             </p>
         </div>
     </header>

@@ -31,8 +31,16 @@ Route::get('/files/{disk}/{path}', function ($disk,$path) {
 })->where('path', '.*');
 
 //========== hors connection ===============
-Route::get('/', function(){
-    return view('accueil',["posts"=>Post::all()]);
+Route::get('/', function () {
+    return view('accueil', [
+        'posts' => Post::where('published_at', '<=', now())
+            ->where(function ($query) {
+                $query->where('archived_at', '>=', now())
+                    ->orWhereNull('archived_at');
+            })
+            ->orderBy('published_at', 'desc')
+            ->get()
+    ]);
 })->name('accueil');
 
 Route::get('/entites/{site?}', [EntiteController::class, 'index_site']);

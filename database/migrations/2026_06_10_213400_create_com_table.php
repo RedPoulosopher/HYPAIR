@@ -69,7 +69,7 @@ return new class extends Migration
             $table->foreignUuid('valider_uid')->nullable()->constrained('users', 'uid')->onDelete('set null');
             $table->string('status')->default('pending');
             $table->primary(['event_uid', 'user_uid']);
-            
+
         });
 
         Schema::create('event_sites', function (Blueprint $table) {

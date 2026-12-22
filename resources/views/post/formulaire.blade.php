@@ -106,8 +106,8 @@
                             label="Date de publication :"
                             name="published_at"
                             type="datetime-local"
-                            min="01-01-2023"
-                            max="12-31-2099"
+                            min="2000-01-01"
+                            max="2100-12-31"
                             value="{{ old('published_at') ?? ($post->published_at ?? '') }}"
                         />
                         <x-form-field
@@ -118,7 +118,6 @@
                             max="2100-12-31"
                             value="{{ old('archived_at') ?? ($post->archived_at ?? '') }}"
                         />
-
                         <label class="input_groupe">
                             <p class="titre">Campus</p>
                             <p class="description">Post destiné aux étudiants de quel campus ?</p>

@@ -17,97 +17,7 @@ use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
-{
-    static $tag_colors = ["3240BD", "E14545", "4FCA63", "43A8A8", "63092C", "CF9F23", "1b4426", "264d91", "831d64", "422977", "0e6e69", "bf6a18", "C12816", "5c75a7", "661664", "438949", "104547", "494993", "346a58", "a9363b", "D7263D", "1d8ed5", "871c5b", "32965D", "6a3351", "31676a", "27345c", "53409b", "af2f80", "414361", "4c5c2e"];
-    /*static function stringToColorCode($str)
-    {
-        $code = crc32($str);
-
-        $color = self::$tag_colors[$code % count(self::$tag_colors)];
-
-        return '#' . $color;
-    }
-
-    public static function getVisiblePostsByCampus($sites){
-        $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-
-        $posts = $sites->posts->where('published_at', '<', $now)
-                               ->filter(function($post){
-                                    $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-                                    if(!$post->archived_at || $post->archived_at > $now)
-                                        return $post;
-                                })
-                               ->sortByDesc('published_at');
-
-        return $posts;
-    }
-
-    public function accueil($site = null)
-    {
-        $sites = Site::getFromLabel($site);
-
-        // On récupère seulement les 10 derniers posts du site
-        $posts = PostController::getVisiblePostsByCampus($sites);
-        $allPostsVisible = count($posts) <= 10;
-        $posts = $posts->take(10);
-
-        // On regarde si l'utilisateur à ce site en tant que campus
-        $canSeeConfidentiel = false;
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->campus->contains($sites)) {
-                $canSeeConfidentiel = true;
-            }
-        }
-
-        return view('accueil')
-                ->with('posts', $posts)
-                ->with('site', $sites->label)
-                ->with('allPostsVisible', $allPostsVisible)
-                ->with('canSeeConfidentiel', $canSeeConfidentiel);
-    }*/
-
-/*    public function posts($site = null)
-    {
-        $sites = Site::getFromLabel($site);
-        // On récupère seulement les 10 derniers posts du site
-        $posts = PostController::getVisiblePostsByCampus($sites);
-
-        // On regarde si l'utilisateur à ce site en tant que campus
-        $canSeeConfidentiel = false;
-        if (Auth::check()) {
-            $user = Auth::user();
-            if ($user->campus->contains($sites)) {
-                $canSeeConfidentiel = true;
-            }
-        }
-
-        return view('post.posts')->with('posts', $posts)->with('site', $sites->label)->with('canSeeConfidentiel', $canSeeConfidentiel);
-    }*/
-
-    /*static function published_at_to_duration($published_at){
-        $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-        $nbSeconds = strtotime($now) - strtotime($published_at);
-
-        $result = "";
-
-        //Prefix
-        if ($nbSeconds > 0) $result = "Il y a ";
-        else if ($nbSeconds < 0) $result = "Apparaitra dans ";
-        else return "A l'instant";
-
-        $nbSeconds = abs($nbSeconds);
-
-        //Number
-        if($nbSeconds < 60) $result = $result . $nbSeconds . "s";
-        else if($nbSeconds/60 < 60)  $result = $result . floor($nbSeconds/60) . "min";
-        else if($nbSeconds/(60*60) < 24)  $result = $result . floor($nbSeconds/(60*60)) . "h";
-        else $result = $result .  floor($nbSeconds/(60*60*24)) . "j";
-
-        return $result;
-    }*/
-
-    public function index_entite(Request $request)
+{    public function index_entite(Request $request)
     {
         AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 
@@ -214,64 +124,6 @@ class PostController extends Controller
         return redirect()->back();
     }
 
-    public function show(Request $request)
-	{
-		$niveau_administration = AutorisationGestion::niveau_administration();
-
-		$post = Post::where('id', $request->route('post_id'));
-
-		if (!$post->exists()) {
-			abort(404);
-		}
-
-		$post = $post->first();
-		if ($post["confidentialite"] > $niveau_administration) {
-			abort(403);
-		}
-
-        $entite = Entite::where('id', $post->entite_id);
-
-        if (!$entite->exists()) {
-			abort(404);
-		}
-
-		$entite = $entite->first();
-		if ($entite["confidentialite"] > $niveau_administration) {
-			abort(403);
-		}
-
-        $canSeePost = false;
-		if (!$post->confidentiel) {
-			$canSeePost = true;
-		}
-		else {
-			if (Auth::check()) {
-				$user = Auth::user();
-				$sites = $post->campus;
-				foreach ($sites as $site)
-					if ($user->campus->contains($site)) {
-							$canSeePost = true;
-					}
-			}
-		}
-
-        $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-        if($post->archived_at) {
-            $postIsVisible = $now > $post->published_at && $now < $post->archived_at;
-        } else {
-            $postIsVisible = $now > $post->published_at;
-        }
-
-		return view('post.show-post', [
-			'post' => $post,
-			'entite' => $entite,
-			'gerer_post' => AutorisationGestion::gestion("gerer_post"),
-            'canSeePost' => $canSeePost,
-            'postIsVisible' => $postIsVisible
-		]);
-	}
-
-
 
     public function formulaire_traitement(Request $request,$entite_uid){
         if($request['post_uid']){
@@ -298,7 +150,7 @@ class PostController extends Controller
             "title" => $request->title,
             "content" => $request->description_md,
             "tags" => $request->tags,
-            "plublished_at" => $request->plublished_at ? $request->plublished_at : (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d\TH:i'),
+            "published_at" => $request->published_at ? $request->published_at : (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d\TH:i'),
             "archived_at" => $request->archived_at,
             "event_uid" => $request->event_uid == 0 ? null : $request->event_uid,
         ];

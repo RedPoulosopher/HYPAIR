@@ -16,7 +16,7 @@
                 <p>Le développement d'HypAIR a débuté il y a 5 ans (septembre 2021), mais il reste encore beaucoup d'améliorations à apporter. Donc n'hésitez
                     pas à nous faire des retours sur votre ressenti et sur les nouveautés que vous aimeriez voir !</p>
                 <p>Si vous voulez nous aider à développer le site tout au long de l'année ainsi que participer à de nombreux autres
-                    projets, faites le nous savoir et rejoignez nos réseaux : <a href="/air">https://hypair.imt-ne.fr/entite/air</a></p>
+                    projets, faites le nous savoir et rejoignez nos réseaux : <a href="/entite/air">https://hypair.imt-ne.fr/entite/air</a></p>
             </article>
         </section>
 

@@ -16,7 +16,6 @@ use App\Models\Post;
 use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 //=========== diver ===========
 
@@ -52,6 +51,10 @@ Route::get('/a_propos', function () {
     return view('a_propos');
 });
 
+Route::get('/hebergements', function () {
+    return view('hebergements');
+});
+
 // Offline page for PWA & NOTIFICATIONS
 Route::get('/offline', function () {
     return view('pwa.offline');
@@ -70,38 +73,15 @@ Route::controller(LoginController::class)->group(function () {
 });
 
 Route::get('/cgu', function () {
-    return response(
-        file_get_contents(resource_path('pdf/cgu.pdf')),
-        200,
-        ['Content-Type' => 'application/pdf; charset=UTF-8']
-    );
+    return response(file_get_contents(resource_path('pdf/cgu.pdf')),200,['Content-Type' => 'application/pdf; charset=UTF-8']);
 })->name('cgu');
-
 Route::get('/confidentialite', function () {
-    return response(
-        file_get_contents(resource_path('pdf/confidentialite.pdf')),
-        200,
-        ['Content-Type' => 'application/pdf; charset=UTF-8']
-    );
+    return response(file_get_contents(resource_path('pdf/confidentialite.pdf')),200,['Content-Type' => 'application/pdf; charset=UTF-8']);
 })->name('confidentialite');
 
-Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-    $request->fulfill();
+Route::get('/test-verification', [LoginController::class,'verification'])->middleware('auth');
+Route::get('/email/verify/{id}/{hash}', [LoginController::class,'verification_retour'])->middleware(['auth', 'signed'])->name('verification.verify');
 
-    return redirect('/');
-})->middleware(['auth', 'signed'])->name('verification.verify');
-
-Route::get('/test-verification', function () {
-
-    $user = Auth::user();
-
-    if(!Auth::check()){
-        return 'non auth';
-    }
-    $user->sendEmailVerificationNotification();
-
-    return 'Email de vérification envoyé';
-})->middleware('auth');
 
 
 Route::get('/choix-campus/{campus}', [UserController::class,'choix_campus']);

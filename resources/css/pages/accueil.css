@@ -1,7 +1,7 @@
 /* Services présentés en grille de cartes */
 .services-wrapper.services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 12rem));
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 11rem));
     justify-content: center;
     gap: var(--space-md);
     width: 100%;

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class LoginController extends Controller
     public function loginPage()
     {
         $user = Auth::user();
-        return view('login', compact('user'));
+        return view('login.login', compact('user'));
     }
 
     public function login(Request $request): RedirectResponse
@@ -55,7 +56,7 @@ class LoginController extends Controller
 
     public function registerPage()
     {
-        return view('register');
+        return view('login.register');
     }
 
     public function register(Request $request)
@@ -101,7 +102,7 @@ class LoginController extends Controller
     public function recoveryPage()
     {
         $user = Auth::user();
-        return view('recovery', compact('user'));
+        return view('login.recovery', compact('user'));
     }
 
     public function recovery(Request $request): RedirectResponse
@@ -128,7 +129,7 @@ class LoginController extends Controller
         $token = $request->query('token');
         $email = $request->query('email');
         // Afficher la vue de réinitialisation du mot de passe en passant le token
-        return view('reset_password', ['token' => $token, 'email' => $email]);
+        return view('login.reset_password', ['token' => $token, 'email' => $email]);
     }
 
     public function resetPassword(Request $request)
@@ -165,5 +166,22 @@ class LoginController extends Controller
         return back()->withErrors([
             'email' => __($status),
         ]);
+    }
+
+    public function verification() {
+
+        $user = Auth::user();
+
+        if(!Auth::check()){
+            return 'non auth';
+        }
+        $user->sendEmailVerificationNotification();
+
+        return 'Email de vérification envoyé';
+    }
+    public function verification_retour(EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect('/');
     }
 }

@@ -36,7 +36,7 @@
     {{-- TITRE + TAGS --}}
     <div class="post-main">
         <h2 class="post-title">
-            <a href="{{ $post->url() }}">{{ $post->title }}</a>
+            <a href="">{{ $post->title }}</a>
         </h2>
 
         @if ($post->tags != '')
@@ -63,7 +63,7 @@
     @endisset
 
     {{-- DESCRIPTION : cliquer sur le début (…) pour la déplier --}}
-    <div class="post-body" id="description-{{ $post->uid }}">
+    <div class="post-body {{ $open ? 'is-open' : '' }}" id="description-{{ $post->uid }}">
         <div class="post-text" data-post-toggle>
             {!! Str::markdown(strip_tags($post->content ?? ''), [
                 'renderer' => ['soft_break' => "<br>\n"],
@@ -79,43 +79,80 @@
 
 </article>
 
-
 @pushOnce('end-scripts')
-    <script>
-        (() => {
-            const bodies = () => document.querySelectorAll('.post-body');
+<script>
+    (() => {
+        const bodies = () => document.querySelectorAll('.post-body');
 
-            // Marque les descriptions qui dépassent la hauteur repliée
-            function measure() {
-                bodies().forEach((body) => {
-                    if (body.classList.contains('is-open')) return;
-                    const text = body.querySelector('.post-text');
-                    body.classList.toggle('is-clamped', text.scrollHeight > text.clientHeight + 1);
+        function measure() {
+            bodies().forEach((body) => {
+                const text = body.querySelector('.post-text');
+                if (!text) return;
+
+                if (body.classList.contains('is-open')) {
+                    body.classList.remove('is-clamped');
+                    return;
+                }
+
+                body.classList.toggle(
+                    'is-clamped',
+                    text.scrollHeight > text.clientHeight + 1
+                );
+            });
+        }
+
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest('[data-post-toggle]');
+            if (!trigger) return;
+
+            if (event.target.closest('.post-text a')) return;
+
+            const body = trigger.closest('.post-body');
+            if (!body) return;
+
+            const text = body.querySelector('.post-text');
+            if (!text) return;
+
+            const isOpen = body.classList.contains('is-open');
+
+            if (!isOpen && !body.classList.contains('is-clamped')) return;
+
+            if (isOpen) {
+                // Refermer
+                body.classList.remove('is-open');
+                text.style.maxHeight = null;
+
+                // Recalculer après application du CSS
+                requestAnimationFrame(() => {
+                    measure();
                 });
+
+            } else {
+                // Déplier
+                body.classList.add('is-open');
+                body.classList.remove('is-clamped');
+                text.style.maxHeight = 'none';
             }
 
-            // Un seul listener pour tous les posts
-            document.addEventListener('click', (event) => {
-                const trigger = event.target.closest('[data-post-toggle]');
-                if (!trigger) return;
-                // Ne pas déplier quand on clique sur un lien du contenu
-                if (event.target.closest('.post-text a')) return;
+            trigger.setAttribute('aria-expanded', String(!isOpen));
+        });
 
-                const body = trigger.closest('.post-body');
-                const text = body.querySelector('.post-text');
-                const isOpen = body.classList.contains('is-open');
-
-                // Rien à déplier si la description tient déjà en entier
-                if (!isOpen && !body.classList.contains('is-clamped')) return;
-
-                body.classList.toggle('is-open', !isOpen);
-                text.style.maxHeight = isOpen ? null : text.scrollHeight + 'px';
-                body.querySelector('.post-more').setAttribute('aria-expanded', String(!isOpen));
-            });
-
+        function init() {
             measure();
-            window.addEventListener('load', measure);
-            window.addEventListener('resize', measure);
-        })();
-    </script>
+
+            bodies().forEach((body) => {
+                if (body.classList.contains('is-open')) {
+                    const text = body.querySelector('.post-text');
+                    if (text) text.style.maxHeight = 'none';
+                }
+            });
+        }
+
+        init();
+
+        window.addEventListener('load', init);
+        window.addEventListener('resize', measure);
+
+    })();
+</script>
 @endPushOnce

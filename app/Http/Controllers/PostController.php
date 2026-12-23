@@ -17,7 +17,22 @@ use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
 
 class PostController extends Controller
-{    public function index_entite(Request $request)
+{
+    public function accuil(Request $request){
+        return view('accueil', [
+            'posts' => Post::where('published_at', '<=', now())
+                ->where(function ($query) {
+                    $query->where('archived_at', '>=', now())
+                        ->orWhereNull('archived_at');
+                })
+                ->orderBy('published_at', 'desc')
+                ->limit(20)
+                ->get()
+        ]);
+    }
+
+
+    public function index_entite(Request $request)
     {
         $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 

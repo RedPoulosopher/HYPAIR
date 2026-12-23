@@ -27,7 +27,7 @@
                 <div class="article-wrapper">
                     @if (Auth::check() && count($posts) > 0)
                         @foreach ($posts as $post)
-                            <x-post :post="$post" />
+                            <x-post :post="$post" :open="true"/>
                         @endforeach
                     @elseif (Auth::check())
                         <p class="card empty-state should-be-connected no-content">Aucun post pour le moment</p>

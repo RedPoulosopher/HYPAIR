@@ -2,13 +2,15 @@
 
 
 @pushonce('styles')
-    @vite(['resources/css/evenements/event.scss'])
+    @vite(['resources/css/evenements/event.scss',])
 @endpushonce
 
 
 @section('content')
     <main id="main-content">
-        <h1>Cette semaine</h1>
+        <section id="section-services">
+            <h1>Cette semaine</h1>
+        </section>
         @php
             use App\Models\Event;
             $comingEvents = Event::comingEvents();

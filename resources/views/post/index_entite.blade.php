@@ -34,7 +34,7 @@
                     <ul id="posts-list">
                         @foreach ($posts as $post)
                             <li>
-                                <x-post :post="$post" :id="$post->uid" />
+                                <x-post :post="$post" :id="$post->uid" :open="false" />
 
                                 <a href="post/modifier/{{ $post->uid }}" class="bouton_action edit-action">
                                     <i class="fa-solid fa-pen-to-square fa-lg"></i>

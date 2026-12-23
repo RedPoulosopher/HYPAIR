@@ -20,7 +20,7 @@
                 @if (Auth::check() && count($posts) > 0)
                     @foreach ($posts as $post)
                         @if (!$post->confidentiel || ($post->confidentiel && $canSeeConfidentiel))
-                            <x-post :post="$post" />
+                            <x-post :post="$post" :open="false" />
                         @endif
                     @endforeach
                 @elseif (Auth::check())

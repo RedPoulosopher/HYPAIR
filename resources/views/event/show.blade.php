@@ -17,7 +17,7 @@
 
                 <div class="event-posts">
                     @foreach ($event->posts as $post)
-                        <x-post :post="$post" />
+                        <x-post :post="$post" :open="false" />
                     @endforeach
                 </div>
             </section>

@@ -12,8 +12,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RoleController;
-use App\Models\Post;
-use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -93,6 +91,8 @@ Route::middleware(['auth.emailverif'])->group(function () {
         Route::post('/editer_photo_profil', 'maj_photo_profil');
         Route::get('/editer_infos_profil', 'editer_infos_profil');
         Route::post('/editer_infos_profil', 'maj_infos_profil');
+        Route::get('/editer_photo_identite', 'editer_photo_identite');
+        Route::post('/editer_photo_identite', 'maj_photo_identite');
         Route::get('/editer_reseaux_profil', [ReseauSocialController::class,"create"]);
         Route::post('/editer_reseaux_profil', [ReseauSocialController::class,"store"]);
         //

@@ -117,7 +117,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'uid'
         );
     }
-
+    
     public function idPhoto()
     {
         return $this->belongsTo(

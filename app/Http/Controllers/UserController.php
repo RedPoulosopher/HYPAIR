@@ -75,28 +75,6 @@ class UserController extends RoutingController
     return route('home');
   }
 
-  public function editer_photo_profil() {
-    if (Auth::check()) {
-      $user = Auth::user();
-      $user["chemin_photo_de_profil"] = $user->profilePicture?->url();
-      return view('espace_utilisateur.editer_photo_profil', ['user'=>$user]);
-    }
-    return redirect('/login');
-  }
-
-  public function maj_photo_profil(Request $request) {
-    if (Auth::check()) {
-        $user = Auth::user();
-        FileService::validation_img($request['image_photo']);
-        if($user->profile_picture) FilesRegistre::find($user->profile_picture)->delete();
-        $user->profile_picture = FileService::upload($request['image_photo'],"profile_picture","public",["acces"=>'public']);
-        FileService::transformImagePathToSquare512('public',$user->profilePicture->path);
-        $user->save();
-        return redirect('/home');
-    }
-    return redirect('/login');
-  }
-
   public function editer_infos_profil() {
     if (Auth::check()) {
       return view('espace_utilisateur.editer_infos_profil', ['user'=>Auth::user()]);
@@ -225,4 +203,49 @@ class UserController extends RoutingController
         return redirect('/login');
     }
 
+
+
+    public function editer_photo_profil() {
+        if (Auth::check()) {
+        $user = Auth::user();
+        $user["chemin_photo_de_profil"] = $user->profilePicture?->url();
+        return view('espace_utilisateur.editer_photo_profil', ['user'=>$user]);
+        }
+        return redirect('/login');
+    }
+
+    public function maj_photo_profil(Request $request) {
+        if (Auth::check()) {
+            $user = Auth::user();
+            FileService::validation_img($request['image_photo']);
+            if($user->profile_picture) FilesRegistre::find($user->profile_picture)->delete();
+            $user->profile_picture = FileService::upload($request['image_photo'],"profile_picture","public",["acces"=>'public']);
+            FileService::transformImagePathToSquare512('public',$user->profilePicture->path);
+            $user->save();
+            return redirect('/home');
+        }
+        return redirect('/login');
+    }
+
+    public function editer_photo_identite() {
+        if (Auth::check()) {
+        $user = Auth::user();
+        $user["chemin_idPhoto"] = $user->idPhoto?->url();
+        return view('espace_utilisateur.editer_photo_identite', ['user'=>$user]);
+        }
+        return redirect('/login');
+    }
+
+    public function maj_photo_identite(Request $request) {
+        if (Auth::check()) {
+            $user = Auth::user();
+            FileService::validation_img($request['image_photo']);
+            if($user->id_photo) FilesRegistre::find($user->id_photo)->delete();
+            $user->id_photo = FileService::upload($request['image_photo'],"id_photo","public",["acces"=>'public']);
+            FileService::transformImagePathToSquare512('public',$user->idPhoto->path);
+            $user->save();
+            return redirect('/home');
+        }
+        return redirect('/login');
+    }
 }

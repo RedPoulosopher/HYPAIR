@@ -1,5 +1,5 @@
 @if (Auth::check() && Auth::user()->hasVerifiedEmail() && Auth::user()->sites->pluck('id')->contains(1))
-    <x-service nom="Piwigo" destination="https://photos.imt-ne.fr" color="#FF7800"
+    <x-service nom="Piwigo" destination="https://photos.imt-ne.fr/?xauth=ecvsybafyyhv" color="#FF7800"
         logo="{{ Vite::Image('services/piwigo.png') }}" />
 @endif
 <x-service nom="PeerTube" destination="https://peertube.imt-ne.fr" color="#727272"

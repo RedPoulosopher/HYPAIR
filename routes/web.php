@@ -84,6 +84,13 @@ Route::get('/email/verify/{id}/{hash}', [LoginController::class,'verification_re
 
 
 
+
+
+
+
+
+
+
 Route::get('/choix-campus/{campus}', [UserController::class,'choix_campus']);
 Route::middleware(['auth.emailverif'])->group(function () {
 
@@ -101,6 +108,9 @@ Route::middleware(['auth.emailverif'])->group(function () {
         //
         Route::get('/reset_choix', 'reset_choix_promo_campus');
     });
+
+
+    Route::get('/campagnes/{site?}', [EntiteController::class, 'index_site_campagane']);
 
     Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
 

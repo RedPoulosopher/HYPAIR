@@ -20,7 +20,12 @@
             <li class="menu-button {{ request()->is('entites*') ? 'active' : '' }}"><a href="/entites">Associations</a></li>
 
             {{-- A afficher que pendant les campagnes --}}
-            {{-- <li class="menu-button {{ request()->is('campagnes') ? 'active' : '' }}"><a href="/campagnes">Campagnes</a></li> --}}
+            <?php
+                $en_campagne = \App\Models\Entite::where("type",\App\Enums\EntiteType::Liste->value)->exists();
+            ?>
+            @if (Auth::check() && Auth::user()->hasVerifiedEmail() && $en_campagne)
+                <li class="menu-button {{ request()->is('campagnes*') ? 'active' : '' }}"><a href="/campagnes">Campagnes</a></li>
+            @endif
 
 
             <li class="menu-button {{ request()->is('a_propos') ? 'active' : '' }}"><a href="/a_propos">À propos</a></li>

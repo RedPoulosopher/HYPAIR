@@ -29,7 +29,12 @@ class EntiteController extends Controller
 	public function create(Request $request){
         $entite_courante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid'],true);
 		$sites = Site::all();
-		$entites = Entite::where("type",EntiteType::Bureau->value)->get();
+		$entites = Entite::query();
+        if($entite_courante && $entite_courante->type != EntiteType::Bureau){
+            $entites = $entites->get();
+        }else{
+            $entites = $entites->where("type",EntiteType::Bureau->value)->get();
+        }
 		$entite_types = array();
 		if($entite_courante?->type==EntiteType::Administration
 			|| $entite_courante?->type==EntiteType::Association
@@ -213,7 +218,7 @@ class EntiteController extends Controller
 
     public function ordre(Request $request)
 	{
-		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"]);
+		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"],true);
 		$entite = Entite::existe($request["supp_uid"]);
 
         $validator = Validator::make($request->all(), [
@@ -229,7 +234,7 @@ class EntiteController extends Controller
 
 	public function delete(Request $request)
 	{
-		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"]);
+		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"],true);
 		$entite = Entite::existe($request["supp_uid"]);
 
 		if(!$asso_gerante || $asso_gerante->uid == $entite->parent_uid){
@@ -252,7 +257,7 @@ class EntiteController extends Controller
         }
 		$site = Site::where("id",$request["site"])->firstOrFail();
 		$entites_independantes = $site->entites->where("parent_uid","=",null)->where("visible","=",1)
-        ->filter(function ($entite) {return $entite->getEntitesDependants()->get()->isEmpty();});
+        ->filter(function ($entite) {return $entite->getEntitesDependants()->where("type","!=",EntiteType::Liste)->get()->isEmpty();});
 
         if (!Auth::check()) $entites_independantes = $entites_independantes->where("visible_public","=",1);
 		$bureaux = Entite::where("type","=",EntiteType::Bureau->value)->orderBy("display_ordre","desc")->get();
@@ -349,5 +354,52 @@ class EntiteController extends Controller
             ]
         );
 
+	}
+
+
+
+
+	public function index_site_campagane(Request $request)
+	{
+		if(!isset($request["site"])) {
+            if (Auth::check()) {
+                $user = Auth::user();
+                if (count($user->sites)>0) {
+                    return redirect('/campagnes/' .$user->sites->first()->id);
+                }
+            }
+            return redirect('/campagnes/1');
+        }
+		$site = Site::where("id",$request["site"])->firstOrFail();
+
+		$bureaux = Entite::orderBy("display_ordre","desc")->get();
+
+		$clubs_comites = array();
+		for ($i=count($bureaux)-1; $i >= 0; $i--) {
+			$absent_du_site=true;
+			foreach($bureaux[$i]->getEntitesDependants->where("type","=",EntiteType::Liste->value) as $entity) {
+				if($entity->sites->contains('id', $site->id)){
+					$absent_du_site=false;
+					break;
+				}
+			}
+			if($absent_du_site){
+				unset($bureaux[$i]);
+			}else{
+				$clubs_comites[$bureaux[$i]->uid] = $bureaux[$i]->getEntitesDependants()->where("type","=",EntiteType::Liste->value)->whereHas('sites', function ($query) use ($site) {
+					$query->where('id', $site->id);
+				})->orderBy("display_ordre","desc")->where("visible","=",1);
+                $clubs_comites[$bureaux[$i]->uid] = $clubs_comites[$bureaux[$i]->uid]->get();
+			}
+		}
+
+		return view(
+			'entite.index_site_campagane',
+			[
+				"site" => $site,
+				"bureaux" => $bureaux,
+				"clubs_comites" => $clubs_comites
+			]
+		);
 	}
 }

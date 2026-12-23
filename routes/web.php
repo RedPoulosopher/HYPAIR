@@ -13,6 +13,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\PushNotificationController;
 use App\Http\Controllers\RoleController;
 use App\Models\Post;
+use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -135,6 +136,9 @@ Route::middleware(['auth.emailverif'])->group(function () {
         Route::post('/entites/create_new_entite',[EntiteController::class,'store']);
         Route::post('/entites/{supp_uid}/delete',[EntiteController::class,'delete'])->name('su.delete_entite');
         Route::post('/entites/{supp_uid}/ordre',[EntiteController::class,'ordre'])->name('su.ordre_entite');
+
+        Route::get('/role_su/',[RoleController::class,"index_su"])->name('role_SU');
+        Route::post('/role_su/modify',[RoleController::class,'give_su_user'])->name('modify_SU');
 
         Route::get('/acces',[ControllerAccesController::class,"index_su"])->name("controller-acces.index");
         Route::get('/acces/create',[ControllerAccesController::class,"create"])->name("controller-acces.create");

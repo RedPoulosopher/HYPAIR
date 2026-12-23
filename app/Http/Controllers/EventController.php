@@ -35,28 +35,23 @@ class EventController extends Controller{
     }
 
     public function show_home(Request $request){
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 
 		$evenements = Event::where('entite_uid', $request['entite_uid'])->get();
 
-		$entite_user = array();
-
 		return view('event.home-evenement', [
 			'evenements' => $evenements,
-			'entite' => $request['entite_uid'],
-			'entite_user' => $entite_user
+			'entite' => $entite
 		]);
 	}
 
-	public function create(Request $request)
-	{
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
+	public function create(Request $request){
+        $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 
 		$evenements_existants = Event::select('uid', 'title')->where('entite_uid', $request['entite_uid'])->get();
 
 		$sites = Site::all();
 
-		$entite = Entite::existe($request['entite_uid']);
 		$entites = Entite::where('uid','!=',$request['entite_uid'])->get();//On récupére toutes les assos sauf celles dont on crée le post
 
 
@@ -70,7 +65,7 @@ class EventController extends Controller{
 
     public function store(Request $request)
 	{
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 		$eventRequest = $this->formulaire_traitement($request,$request['entite_uid']);
         if($request['event_uid']){
             $event = Event::findOrFail($request['event_uid']);
@@ -165,9 +160,8 @@ class EventController extends Controller{
 
 
 	public function edit($entite_uid, $event_uid){
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$entite_uid);
+        $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$entite_uid);
 		$event = Event::findOrFail($event_uid);
-		$entite = Entite::findOrFail($entite_uid);
 		if($event->entite->uid != $entite_uid && !in_array($entite_uid, $event->entite_collab()->pluck("uid"))){
 			abort(403);
 		}
@@ -188,8 +182,9 @@ class EventController extends Controller{
 
 	public static function delete($entite_uid,$event_uid)
 	{
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$entite_uid);
+        $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$entite_uid);
 		$event = Event::findOrFail($event_uid);
+        if($entite->uid!=$event->entite->uid) abort(403);
 		$event->delete();
 
         return redirect()->back();

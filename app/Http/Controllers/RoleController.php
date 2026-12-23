@@ -8,6 +8,7 @@ use App\Models\Pole;
 use App\Models\Role;
 use App\Models\RoleList;
 use App\Models\User;
+use App\Models\UserPerm;
 use App\Services\AutorisationGestion;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -21,9 +22,7 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $list_roles = RoleList::where(function ($query) use ($entite) {
             $query->whereNull('create_by')
@@ -52,9 +51,7 @@ class RoleController extends Controller
 
     public function index_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $list_roles = RoleList::where(function ($query) use ($entite) {
             $query->whereNull('create_by')
@@ -74,8 +71,7 @@ class RoleController extends Controller
 
     public function index_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
         $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre','desc')->get();
 ;
 
@@ -90,8 +86,7 @@ class RoleController extends Controller
      */
     public function give_role_user(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $request->validate([
             'user_uid' => 'required|exists:users,uid',
@@ -181,8 +176,7 @@ class RoleController extends Controller
      */
     public function create_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
         $list_poles = Pole::where('create_by', "=", null)->orWhere('create_by', $entite->uid)->orderBy('ordre','desc')->get();
         return view('role.role.formulaire', ["perms" => Permission::cases(), "poles" => $list_poles,"entite" => $entite]);
     }
@@ -192,8 +186,7 @@ class RoleController extends Controller
      */
     public function store_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -226,8 +219,7 @@ class RoleController extends Controller
      */
     public function edit_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $role = RoleList::where('uid', $request["role_uid"])
             ->where(function ($q) use ($entite) {
@@ -252,8 +244,7 @@ class RoleController extends Controller
      */
     public function update_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -287,8 +278,7 @@ class RoleController extends Controller
      */
     public function delete_role(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $role = RoleList::where('uid', $request['role_uid'])
             ->where('create_by', $entite->uid)
@@ -308,8 +298,7 @@ class RoleController extends Controller
      */
     public function create_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         return view('role.pole.formulaire', ["entite" => $entite]);
     }
@@ -319,8 +308,7 @@ class RoleController extends Controller
      */
     public function store_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -342,8 +330,7 @@ class RoleController extends Controller
      */
     public function edit_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $pole = Pole::where('uid', $request['pole_uid'])
             ->where(function ($q) use ($entite) {
@@ -362,8 +349,7 @@ class RoleController extends Controller
      */
     public function update_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -386,8 +372,7 @@ class RoleController extends Controller
      */
     public function delete_pole(Request $request)
     {
-        $entite = Entite::existe($request['entite_uid']);
-        AutorisationGestion::require(Permission::ROLE_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ROLE_MANAGE,$request['entite_uid']);
 
         $pole = Pole::where('uid', $request['pole_uid'])
             ->where('create_by', $entite->uid)
@@ -400,5 +385,50 @@ class RoleController extends Controller
         $pole->delete(); // cascade sur roles_list (pole_uid) via clé étrangère
 
         return back()->with('success', 'Pôle supprimé.');
+    }
+
+    public function index_su(Request $request)
+    {
+        AutorisationGestion::requireSU();
+
+        $roles = UserPerm::where("entite_uid", "=", null)->where("perm", "=", Permission::SUPER_ADMIN)->with(['user'])->get();
+
+        $listUsers = User::orderBy('prenom')->orderBy('nom')->get();
+        return view('admin.role_su', [
+            "roles" => $roles,
+            "listUsers" => $listUsers
+        ]);
+    }
+
+    public function give_su_user(Request $request)
+    {
+        AutorisationGestion::requireSU();
+
+        $request->validate([
+            'user_uid' => 'required|exists:users,uid',
+        ]);
+
+        $user = User::where('uid', $request['user_uid'])->first();
+        if (!$user) {
+            return back()->withErrors(["msg" => "L'uid fourni ne correspond à aucun utilisateur."]);
+        }
+
+
+        if($request['type']=="supp"){
+            UserPerm::where('entite_uid', null)
+                ->where('user_uid', $user->uid)
+                ->where("perm", "=", Permission::SUPER_ADMIN)
+                ->delete();
+            return back()->with('success', 'Rôle supprimé avec succès.');
+        }
+
+        UserPerm::firstOrCreate([
+            'entite_uid' => null,
+            'user_uid' => $user->uid,
+            'perm' => Permission::SUPER_ADMIN,
+            'add_or_remove' => 'add',
+        ]);
+
+        return back()->with('success', 'Rôle attribué avec succès.');
     }
 }

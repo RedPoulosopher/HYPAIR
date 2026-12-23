@@ -14,11 +14,10 @@ class ReseauSocialController extends Controller
 {
     public function create(Request $request)
     {
-        $entite = Entite::where('uid',$request['entite_uid'])->first();
         $user = null;
         $reseaux_sociaux_models = ReseauSocial::all();
-        if($entite){
-            AutorisationGestion::require(Permission::PROFILE_MANAGE,$request['entite_uid']);
+        if($request['entite_uid']){
+            $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
             $mes_reseaux_sociaux = $entite->reseauxSociaux;
 
             return view('reseaux_sociaux.index_gestion', [
@@ -28,23 +27,22 @@ class ReseauSocialController extends Controller
             ]);
         }else{
             if (Auth::check()) {
-            $user = Auth::user();
-            $mes_reseaux_sociaux = $user->reseauxSociaux;
+                $user = Auth::user();
+                $mes_reseaux_sociaux = $user->reseauxSociaux;
 
-            return view('reseaux_sociaux.index_gestion', [
-                'user'=> $user,
-                'mes_reseaux_sociaux'=> $mes_reseaux_sociaux,
-                'reseaux_sociaux_models'=> $reseaux_sociaux_models
-            ]);
+                return view('reseaux_sociaux.index_gestion', [
+                    'user'=> $user,
+                    'mes_reseaux_sociaux'=> $mes_reseaux_sociaux,
+                    'reseaux_sociaux_models'=> $reseaux_sociaux_models
+                ]);
             }
         }
     }
 
     public function store(Request $request)
     {
-        $entite = Entite::where('uid',$request['entite_uid'])->first();
-        if($entite){
-            AutorisationGestion::require(Permission::PROFILE_MANAGE,$request['entite_uid']);
+        if($request['entite_uid']){
+            $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
             $entite->reseauxSociaux()->detach($request["reseaux_sociaux_liste_id"]);
             if($request["lien"]){
                 $entite->reseauxSociaux()->attach($request["reseaux_sociaux_liste_id"], [

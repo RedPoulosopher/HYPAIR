@@ -89,22 +89,24 @@
     </div>-->
 
 
-  @if(count($entites_admin) > 0 || count($entites_membre) > 0)
+  @if(count($entites_admin) > 0 || count($entites_membre) > 0 || $SU)
     <section>
       <h1>Mes entités</h1>
 
-      @if(count($entites_admin)>0)
+      @if(count($entites_admin)>0 ||$SU)
         <h2>Admin</h2>
         <div class="entites-wrapper">
-            <a class="entite" href="{{ route('index_SU') }}">
-                <div class="logo ombre_petite">
-                    <div class="cercle" style="border-color: #a40b0b"></div>
-                    <img src="{{ Vite::Image('notifications/badge.png') }}" />
-                </div>
-                <div class="info" style="text-align:center;">
-                    <p class="nom">Dashboard SU</p>
-                </div>
-            </a>
+            @if($SU)
+                <a class="entite" href="{{ route('index_SU') }}">
+                    <div class="logo ombre_petite">
+                        <div class="cercle" style="border-color: #a40b0b"></div>
+                        <img src="{{ Vite::Image('notifications/badge.png') }}" />
+                    </div>
+                    <div class="info" style="text-align:center;">
+                        <p class="nom">Dashboard SU</p>
+                    </div>
+                </a>
+            @endif
 
             @foreach ($entites_admin as $entite)
                 <x-entite :asso="$entite" :destination="$entite->lien_gestion_relatif()" />

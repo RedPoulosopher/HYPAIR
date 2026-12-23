@@ -17,8 +17,7 @@ class ControllerAccesController extends Controller
 {
     public function index(Request $request)
     {
-        $entite = Entite::where("uid",$request['entite_uid'])->first();
-        AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid']);
 
         $badgeuses = ControllerAcces::whereHas('entites', function ($query) use ($entite) {
             $query->where('entites.uid', $entite->uid);
@@ -32,7 +31,7 @@ class ControllerAccesController extends Controller
 
     public function index_su(Request $request)
     {
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
 
         $badgeuses = ControllerAcces::all();
 
@@ -43,7 +42,7 @@ class ControllerAccesController extends Controller
 
     public function create(Request $request)
     {
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
 
         $badgeuses = ControllerAcces::all();
 
@@ -55,7 +54,7 @@ class ControllerAccesController extends Controller
 
     public function store(Request $request)
     {
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
 
         $validated = $request->validate([
             'name' => [
@@ -101,7 +100,7 @@ class ControllerAccesController extends Controller
     public function edit(Request $request)
     {
         $controller = ControllerAcces::where("id",$request["controller"])->firstOrFail();
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
 
         return view('controller_acces.form')->with([
             'controller' => $controller->load('entites'),
@@ -112,7 +111,7 @@ class ControllerAccesController extends Controller
     public function update(Request $request)
     {
         $controller = ControllerAcces::where("id",$request["controller"])->firstOrFail();
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
 
         $validated = $request->validate([
             'name' => [
@@ -158,7 +157,7 @@ class ControllerAccesController extends Controller
 
     public function destroy(Request $request)
     {
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
         $controller = ControllerAcces::where("id",$request["controller"])->firstOrFail();
         $controller->entites()->detach();
         $controller->delete();
@@ -174,9 +173,8 @@ class ControllerAccesController extends Controller
 
     public function users(Request $request)
     {
-        $entite = Entite::where("uid",$request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid'],true);
         if($entite){
-            AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
             $controller = ControllerAcces::where('id', $request['controller'])
                 ->whereHas('entites', function ($query) use ($request) {
                     $query->where('entites.uid', $request['entite_uid']);
@@ -184,7 +182,6 @@ class ControllerAccesController extends Controller
                 ->firstOrFail();
 
         }else{
-            AutorisationGestion::isSU();
             $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
         }
 
@@ -214,9 +211,8 @@ class ControllerAccesController extends Controller
 
     public function addUser(Request $request)
     {
-        $entite = Entite::where("uid",$request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid'],true);
         if($entite){
-            AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
             $controller = ControllerAcces::where('id', $request['controller'])
                 ->whereHas('entites', function ($query) use ($request) {
                     $query->where('entites.uid', $request['entite_uid']);
@@ -224,7 +220,6 @@ class ControllerAccesController extends Controller
                 ->firstOrFail();
 
         }else{
-            AutorisationGestion::isSU();
             $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
         }
 
@@ -254,9 +249,8 @@ class ControllerAccesController extends Controller
     public function removeUser(Request $request)
     {
         $user = User::where("uid",$request["user_uid"])->firstOrFail();
-        $entite = Entite::where("uid",$request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid'],true);
         if($entite){
-            AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
             $controller = ControllerAcces::where('id', $request['controller'])
                 ->whereHas('entites', function ($query) use ($request) {
                     $query->where('entites.uid', $request['entite_uid']);
@@ -264,7 +258,6 @@ class ControllerAccesController extends Controller
                 ->firstOrFail();
 
         }else{
-            AutorisationGestion::isSU();
             $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
         }
 
@@ -285,9 +278,8 @@ class ControllerAccesController extends Controller
 
     public function call_distance(Request $request)
     {
-        $entite = Entite::where("uid",$request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid'],true);
         if($entite){
-            AutorisationGestion::require(Permission::ACCESS_MANAGE, $request['entite_uid']);
             $controller = ControllerAcces::where('id', $request['controller'])
                 ->whereHas('entites', function ($query) use ($request) {
                     $query->where('entites.uid', $request['entite_uid']);
@@ -295,7 +287,6 @@ class ControllerAccesController extends Controller
                 ->firstOrFail();
 
         }else{
-            AutorisationGestion::isSU();
             $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
         }
 

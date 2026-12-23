@@ -19,7 +19,7 @@
                     <i class="fa-solid fa-crown"></i>Gérer les entités
                 </a>
 
-                <a class="modif_option card" href="">
+                <a class="modif_option card" href="{{ route('role_SU') }}">
                     <i class="fa-solid fa-user-shield"></i>Rôles & permissions
                 </a>
 

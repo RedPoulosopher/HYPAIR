@@ -19,9 +19,7 @@ class CardController extends Controller
 
     public function index_card(Request $request)
     {
-        AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-
-        $entite = Entite::where('uid', $request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $cardModels = CardModel::where('entite_uid',$request['entite_uid'])->get();
 
         return view('adherants.index_card')->with([
@@ -32,9 +30,7 @@ class CardController extends Controller
 
     public function create_card(Request $request)
     {
-        AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-
-        $entite = Entite::where('uid', $request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
 
         return view('adherants.create_card')->with([
             'entite' => $entite
@@ -43,9 +39,7 @@ class CardController extends Controller
 
     public function edit_card(Request $request)
     {
-        AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
-
-        $entite = Entite::where('uid', $request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $carteModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
 
         return view('adherants.create_card')->with([
@@ -56,9 +50,7 @@ class CardController extends Controller
 
     public function store_card(Request $request)
     {
-        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
-
-        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
 
         $request->validate([
             'card_model_uid' => 'nullable|exists:cards_model,uid',
@@ -145,8 +137,7 @@ class CardController extends Controller
 
     public function delete_card(Request $request)
     {
-        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
-        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
         $cardModel->delete();
 
@@ -154,8 +145,7 @@ class CardController extends Controller
             ->with('success', 'La carte a été supprimée correctement.');
     }
     public function list_adherants(Request $request){
-        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
-        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
 		$listUsers = User::all();
 
@@ -167,8 +157,7 @@ class CardController extends Controller
     }
 
     public function list_adherants_add(Request $request){
-        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
-        $entite = Entite::where('uid', $request['entite_uid'])->firstOrFail();
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
 
         $request->validate([
@@ -192,8 +181,7 @@ class CardController extends Controller
     }
 
     public function list_adherants_del(Request $request){
-        AutorisationGestion::require(Permission::MEMBER_MANAGE, $request['entite_uid']);
-
+        $entite = AutorisationGestion::require(Permission::MEMBER_MANAGE,$request['entite_uid']);
         $cardModel = CardModel::where('uid', $request['card_uid'])->where('entite_uid', $request['entite_uid'])->firstOrFail();
 
         $request->validate([

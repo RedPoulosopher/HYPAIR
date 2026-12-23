@@ -20,18 +20,14 @@ class EntiteController extends Controller
 {
     public function dashboard(Request $request)
 	{
-        AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
-		$entite = Entite::existe($request['entite_uid']);
+        $entite = AutorisationGestion::require(null,$request['entite_uid']);
 		$logo_path = $entite->getLogo?->url();
 		return view('entite.dashboard')->with('entite', $entite)->with('logo_path',$logo_path);
 	}
 
 
 	public function create(Request $request){
-        if(!isset($request['entite_uid']))$request['entite_uid']="";
-        AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
-
-		$entite_courante = Entite::where('uid',$request['entite_uid'])->first();
+        $entite_courante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid'],true);
 		$sites = Site::all();
 		$entites = Entite::where("type",EntiteType::Bureau->value)->get();
 		$entite_types = array();
@@ -65,10 +61,6 @@ class EntiteController extends Controller
 
 	public function store(Request $request)
 	{
-		$entite_courante = $request->entite_courante_uid;
-        if(is_null($entite_courante))$entite_courante="";
-		AutorisationGestion::require(Permission::ENTITY_MANAGE,$entite_courante);
-
 		$sites = Site::pluck('id')->toArray();
 		$parents_uids = array();
 		if($request["type"]==EntiteType::Bureau->value
@@ -83,6 +75,8 @@ class EntiteController extends Controller
 		}
 
 		if($request['creation']){
+		    $entite_courante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request->entite_courante_uid,true);
+
 			$pre_validator = Validator::make($request->all(), [
 				'uid' => ['filled', 'max:30',Rule::notIn(Entite::pluck('uid')->toArray())],
 				'parent_uid' => ['filled', Rule::in($parents_uids)],
@@ -101,15 +95,21 @@ class EntiteController extends Controller
 				'type.filled' => 'Le type est obligatoire.',
 				'type.enum'   => 'Le type fourni n’est pas valide.',
 			]);
+
+            if($entite_courante != $request['parent_uid']) AutorisationGestion::requireSU();
 		}else{
+		    $entite_courante = AutorisationGestion::require(Permission::PROFILE_MANAGE,$request->entite_courante_uid);
+
 			$pre_validator = Validator::make($request->all(), [
-				'uid' => ['filled', 'max:30',Rule::In(Entite::pluck('uid')->toArray())],
+				'uid' => ['filled', 'max:30',Rule::In([$entite_courante->uid])],
 			],[
 				// UID
 				'uid.filled'   => 'Le champ UID est obligatoire.',
 				'uid.max'      => 'L’UID ne doit pas dépasser 30 caractères.',
 				'uid.in'       => 'Aucune entité ne correspond à cette UID.',
 			]);
+
+            if($entite_courante != $request['uid']) abort(403);
 		}
 
 
@@ -193,8 +193,7 @@ class EntiteController extends Controller
 	}
 
 	public function edit(Request $request){
-        AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
-		$entite = Entite::where('uid',$request['entite_uid'])->first();
+        $entite = AutorisationGestion::require(Permission::PROFILE_MANAGE,$request['entite_uid']);
 
 		$sites = Site::all();
 		$entites = Entite::where("type",EntiteType::Bureau->value)->get();
@@ -212,14 +211,9 @@ class EntiteController extends Controller
 			->with('entite',$entite);
 	}
 
-    public function ordre(Request $request) //réservé à l'AIR et aux bureaux
+    public function ordre(Request $request)
 	{
-		$asso_gerante = Entite::find($request["entite_uid"]);
-        if($asso_gerante){
-            AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
-        }else{
-            AutorisationGestion::isSU();
-        }
+		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"]);
 		$entite = Entite::existe($request["supp_uid"]);
 
         $validator = Validator::make($request->all(), [
@@ -233,14 +227,9 @@ class EntiteController extends Controller
 		return redirect()->back();
 	}
 
-	public function delete(Request $request) //réservé à l'AIR et aux bureaux
+	public function delete(Request $request)
 	{
-		$asso_gerante = Entite::find($request["entite_uid"]);
-        if($asso_gerante){
-            AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid']);
-        }else{
-            AutorisationGestion::isSU();
-        }
+		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"]);
 		$entite = Entite::existe($request["supp_uid"]);
 
 		if(!$asso_gerante || $asso_gerante->uid == $entite->parent_uid){
@@ -250,7 +239,7 @@ class EntiteController extends Controller
 	}
 
 
-	public function index_site(Request $request) // réservé aux bureaux
+	public function index_site(Request $request)
 	{
 		if(!isset($request["site"])) {
             if (Auth::check()) {
@@ -318,16 +307,14 @@ class EntiteController extends Controller
 
 	public function index_manager_entites(Request $request) //réservé aux bureaux
 	{
-		$asso_gerante = Entite::where("uid",$request["entite_uid"])->first();
+		$asso_gerante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request["entite_uid"],true);
         $entites_dependantes=null;
         $SU=false;
-    	if(!is_null($asso_gerante)){
-            AutorisationGestion::require(Permission::ENTITY_MANAGE,$asso_gerante->uid);
-            $entites_dependantes = $asso_gerante->getEntitesDependants();
-        }else{
-            AutorisationGestion::require(Permission::ENTITY_MANAGE,"");
-            $entites_dependantes = Entite::query();//Entite::where("parent_uid",null);
+    	if(is_null($asso_gerante)){
+            $entites_dependantes = Entite::query();
             $SU=true;
+        }else{
+            $entites_dependantes = $asso_gerante->getEntitesDependants();
         }
 
         switch($request->query('type')){
@@ -363,26 +350,4 @@ class EntiteController extends Controller
         );
 
 	}
-
-	/*public function index_admin(Request $request) //réservé à l'AIR et aux bureaux
-	{
-		$asso_gerante = Entite::existe(session('entite_id'));
-
-		if (isset($request["type"])) {
-
-			if ($request["type"] == EntiteType::Bureau->value) { //seule l'AIR peut gérer les bureaux
-				$entites_dependantes = $asso_gerante->bureaux();
-			} else if ($request["type"] == EntiteType::Comite->value) {
-				$entites_dependantes = $asso_gerante->comites_clubs_dependants();
-			} else if ($request["type"] == EntiteType::Liste->value) {
-				$entites_dependantes = $asso_gerante->listes_dependantes();
-			}
-
-			$entites_dependantes = $entites_dependantes->orderBy('nom', 'asc')->get();
-		} else {
-			$entites_dependantes = [];
-		}
-
-		return view('entite.index_admin')->with('est_bureau', $asso_gerante->type == EntiteTypeEnum::Bureau)->with('entites_dependantes', $entites_dependantes);
-	}*/
 }

@@ -14,7 +14,7 @@ use Illuminate\Routing\Controller as RoutingController;
 class UserController extends RoutingController
 {
     public function index_su(){
-        AutorisationGestion::isSU();
+        AutorisationGestion::requireSU();
         return view('admin.index');
     }
     public function home() {
@@ -26,7 +26,7 @@ class UserController extends RoutingController
             $entites_admin = $user->organizerWithinEntities()->distinct()->get();
             $entites_membre = [];//$user->membres_actuel;
 
-            return view('espace_utilisateur.home', ['user'=>$user, 'reseaux_sociaux'=>$reseaux_sociaux, 'entites_admin'=>$entites_admin ,'entites_membre'=>$entites_membre]);
+            return view('espace_utilisateur.home', ['user'=>$user, 'SU'=>AutorisationGestion::isSU() , 'reseaux_sociaux'=>$reseaux_sociaux, 'entites_admin'=>$entites_admin ,'entites_membre'=>$entites_membre]);
         }
 
         return redirect('/login');

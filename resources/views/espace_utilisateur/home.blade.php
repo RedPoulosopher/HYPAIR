@@ -43,7 +43,7 @@
               <li><a id="menu_modifier_info" tabindex="2" href="/editer_infos_profil">Modifier mes infos</a></li>
               <li><a id="menu_modifier_reseaux" tabindex="2" href="/editer_reseaux_profil">Gérer mes réseaux sociaux</a></li>
               <li><a id="menu_modifier_photo_profil" tabindex="2" href="/editer_photo_profil">Modifier ma photo de profil</a></li>
-              <li><a id="menu_modifier_promo_campus" tabindex="2" href="/reset_choix">Modifier mon campus ou ma promo</a></li>
+              <li><a id="menu_modifier_promo_campus" tabindex="2" href="/reset_choix">Modifier mon campus</a></li>
               <li><a id="menu_modifier_carte" tabindex="2" href="/editer_carte">Syncroniser avec ma carte</a></li>
               <li><a id="menu_deconnexion" tabindex="2" href="/deconnexion">Se déconnecter</a></li>
           </ul>

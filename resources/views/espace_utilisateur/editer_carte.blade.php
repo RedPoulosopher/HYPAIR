@@ -86,6 +86,18 @@
 
                 <button
                     type="submit"
+                    name="action"
+                    value="supp"
+                    class="bouton secondaire"
+                    style="margin-left:auto;"
+                    formnovalidate
+                >
+                    <span class="icon-trash"></span>
+                    DÉSYNCHRONISER MA CARTE
+                </button>
+
+                <button
+                    type="submit"
                     class="bouton primaire"
                     style="margin-left:auto;"
                 >

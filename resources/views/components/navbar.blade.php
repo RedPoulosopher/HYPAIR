@@ -15,9 +15,10 @@
         <ul id="links">
             <li class="menu-button {{ request()->is('/') ? 'active' : '' }}"><a href="/">Accueil</a></li>
             @if (Auth::check() && Auth::user()->hasVerifiedEmail())
+                <li class="menu-button {{ request()->is('event*') ? 'active' : '' }}"><a href="/events">Evenements</a></li>
                 <li class="menu-button {{ request()->is('calendrier*') ? 'active' : '' }}"><a href="/calendrier">Calendrier</a></li>
             @endif
-            <li class="menu-button {{ request()->is('entites*') ? 'active' : '' }}"><a href="/entites">Associations</a></li>
+            <li class="menu-button {{ request()->is('entite*') ? 'active' : '' }}"><a href="/entites">Associations</a></li>
 
             {{-- A afficher que pendant les campagnes --}}
             <?php

@@ -40,7 +40,7 @@
 
         <x-sidebar />
     @else
-        <section id="section-services">
+        <section>
             <h1>Vérifiez votre adresse e-mail</h1>
 
             <div class="services-wrapper">

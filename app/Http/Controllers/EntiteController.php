@@ -30,7 +30,7 @@ class EntiteController extends Controller
         $entite_courante = AutorisationGestion::require(Permission::ENTITY_MANAGE,$request['entite_uid'],true);
 		$sites = Site::all();
 		$entites = Entite::query();
-        if($entite_courante && $entite_courante->type != EntiteType::Bureau){
+        if($entite_courante){
             $entites = $entites->get();
         }else{
             $entites = $entites->where("type",EntiteType::Bureau->value)->get();
@@ -39,6 +39,7 @@ class EntiteController extends Controller
 		if($entite_courante?->type==EntiteType::Administration
 			|| $entite_courante?->type==EntiteType::Association
 			|| $entite_courante?->type==EntiteType::Syndicat
+			|| $entite_courante?->type==EntiteType::Autre
 			|| $entite_courante?->type==EntiteType::Comite
 			|| $entite_courante?->type==EntiteType::Club){
 			$entite_types = [EntiteType::Liste];
@@ -71,7 +72,8 @@ class EntiteController extends Controller
 		if($request["type"]==EntiteType::Bureau->value
 			|| $request["type"]==EntiteType::Administration->value
 			|| $request["type"]==EntiteType::Association->value
-			|| $request["type"]==EntiteType::Syndicat->value){
+			|| $request["type"]==EntiteType::Syndicat->value
+			|| $request["type"]==EntiteType::Autre->value){
 			array_push($parents_uids, 'independant');
 		}else if($request["type"]==EntiteType::Comite->value || $request["type"]==EntiteType::Club->value){
 			$parents_uids = Entite::where('type','bureau')->pluck('uid')->toArray();
@@ -327,6 +329,7 @@ class EntiteController extends Controller
                 $entites_dependantes=$entites_dependantes->where(function ($query) {
                     $query->where("type",EntiteType::Administration->value)
                         ->orWhere("type",EntiteType::Syndicat->value)
+                        ->orWhere("type",EntiteType::Autre->value)
                         ->orWhere("type",EntiteType::Association->value);
                 });
                 break;

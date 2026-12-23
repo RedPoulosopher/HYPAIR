@@ -112,6 +112,9 @@ Route::middleware(['auth.emailverif'])->group(function () {
 
     Route::get('/campagnes/{site?}', [EntiteController::class, 'index_site_campagane']);
 
+    Route::get('/events', function(){
+            return view("event.index");
+    })->name("events");
     Route::get('/calendrier/{annee?}/{mois?}/{site?}', [CalendrierController::class,'calendrier_general'])->name("calendrier");
 
     Route::get("/{entite_uid}/entite/evenement/{event_uid}",[EventController::class,'show']);

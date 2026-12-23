@@ -11,4 +11,5 @@ enum EntiteType: string
     case Comite = 'comité';
     case Club = 'club';
     case Liste = 'liste';
+    case Autre = 'autre';
 }

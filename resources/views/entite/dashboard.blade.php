@@ -41,7 +41,7 @@
                 </a>
                 @endif
 
-                @if (AutorisationGestion::can(Permission::ENTITY_MANAGE,$entite))
+                @if (AutorisationGestion::can(Permission::ENTITY_MANAGE,$entite) && $entite->type!=\App\Enums\EntiteType::Liste)
                 <a class="modif_option card" href="{{ route('index_manager_entites',[$entite->uid]) }}">
                     <i class="fa-solid fa-crown"></i>Gérer les entités
                 </a>
@@ -71,7 +71,7 @@
                 </a>
                 @endif
 
-                @if (AutorisationGestion::isSU())
+                @if (AutorisationGestion::isSU() && false)
                 <a class="modif_option card" href="dashboard/boutique">
                     <i class="fa-solid fa-store"></i>Boutique
                 </a>

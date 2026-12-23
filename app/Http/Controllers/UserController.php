@@ -196,6 +196,11 @@ class UserController extends RoutingController
         if (Auth::check()) {
 
             $user = Auth::user();
+            if($request['action']=="supp"){
+                $user->uid_carte_etu = null;
+                $user->save();
+                return redirect('/home');
+            }
 
             $request->validate([
                 'uid_carte' => [

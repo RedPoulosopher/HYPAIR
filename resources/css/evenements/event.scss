@@ -12,7 +12,8 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    min-width: 400px;
+    width: 100%;
+    min-width: 0;
     max-width: 1000px;
     margin: 0 auto;
     padding: 1rem;
@@ -135,6 +136,7 @@
         grid-template-columns: minmax(0, 1fr) 300px;
         gap: 2rem;*/
         align-items: start;
+        min-width: 0;
     }
 
     .event-content {
@@ -162,6 +164,7 @@
 
         a {
             color: var(--event-accent);
+            overflow-wrap: anywhere;
         }
     }
 
@@ -184,13 +187,15 @@
         display: flex;
         flex-direction: column;
         gap: 1.1rem;
+        min-width: 0;
         padding: 1.25rem;
         background: var(--event-surface);
         border: 1px solid var(--event-border);
         border-radius: 14px;
     }
 
-    .event-infos span, .event-infos  p{
+    .event-infos span,
+    .event-infos p {
         color: var(--event-text) !important;
     }
 
@@ -198,9 +203,17 @@
         display: flex;
         align-items: flex-start;
         gap: 0.9rem;
+        width: 100%;
+        min-width: 0;
+
+        > div:last-child {
+            flex: 1;
+            min-width: 0;
+        }
 
         p {
             margin: 0;
+            overflow-wrap: anywhere;
         }
     }
 
@@ -235,6 +248,7 @@
     }
 
     // Pastille « mois / jour »
+
     .event-date-badge {
         flex: none;
         display: flex;
@@ -306,14 +320,19 @@
     // ---------- Mobile ----------
 
     @media (max-width: 860px) {
-        min-width: 90vw;
+        width: 100%;
+        min-width: 0;
+
         .event-layout {
             grid-template-columns: 1fr;
         }
 
         .event-banner {
-            /*aspect-ratio: 16 / 9;*/
             border-radius: 12px;
+        }
+
+        .event-infos {
+            min-width: 0;
         }
     }
 }

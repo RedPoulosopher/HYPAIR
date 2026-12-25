@@ -16,7 +16,7 @@ historique
     <section>
         <h1>
             <span class="icon-security-safe" title="page accessible aux administrateurs"></span>
-            Historique
+            Historique d'accès:
         </h1>
         <div>
             @if(isset($entite))

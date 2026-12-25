@@ -38,6 +38,7 @@ return new class extends Migration
             $t->foreignId('controller_id')->constrained("controller_acces","id")->cascadeOnDelete();
             $t->boolean('ouverture');
             $t->boolean('is_key_inside');
+            $t->boolean('online');
             $t->timestamps();
         });
 

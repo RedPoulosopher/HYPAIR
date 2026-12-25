@@ -305,4 +305,87 @@ class ControllerAccesController extends Controller
                 ->route('controller-acces.users',  $controller);
         }
     }
+
+
+
+    public function historique(Request $request)
+    {
+        $entite = AutorisationGestion::require(Permission::ACCESS_MANAGE,$request['entite_uid'],true);
+        if($entite){
+            $controller = ControllerAcces::where('id', $request['controller'])
+                ->whereHas('entites', function ($query) use ($request) {
+                    $query->where('entites.uid', $request['entite_uid']);
+                })
+                ->firstOrFail();
+        }else{
+            $controller = ControllerAcces::where('id', $request['controller'])->firstOrFail();
+        }
+
+        $list_general=[];
+
+        $list_releves = $controller->releves->toArray();
+        $ir=0;
+        $lenr = count($list_releves);
+        $list_etats = $controller->relevesEtat->toArray();
+        $ie=0;
+        $lene = count($list_etats);
+        while($ir<$lenr || $ie<$lene){
+            if($ie!=$lene && ($ir==$lenr || $list_releves[$ir]['heure_sortie'] > $list_etats[$ie]['created_at'])){
+                $heureE = $list_etats[$ie]['created_at'];
+                //E en
+                $etat="offline";
+                if($list_etats[$ie]['online']){
+                    if(!$list_etats[$ie]['is_key_inside'] && $list_etats[$ie]['ouverture']){
+                        $etat="boitier ouvert sans clé";
+                    }else if($list_etats[$ie]['is_key_inside'] && $list_etats[$ie]['ouverture']){
+                        $etat="boitier ouvert avec clé";
+                    }else{
+                        $etat="online";
+                    }
+                }
+                if($etat!="online"){
+                    $list_general[] = [
+                        "debut"=>$list_etats[$ie]['created_at'],
+                        "fin"=>$list_etats[$ie]['updated_at'],
+                        "user"=>"",
+                        "uid"=>$etat
+                    ];
+                }
+                $ie++;
+            }else{
+                $heureR = $list_releves[$ir]['heure_sortie'];
+                //R en premier
+                $user = $list_releves[$ir]['user'];
+                if($user){
+                    $user = $user['prenom'] . " " . $user['nom'];
+                }else{
+                    $user = 'inconue';
+                }
+
+                $card="";
+                if($list_releves[$ir]['user_card']=="DISTANCE"){
+                    $card = 'à distance';
+                }elseif($list_releves[$ir]['user_card']=="FORCE"){
+                    $card = 'volé';
+                }elseif($list_releves[$ir]['user_card']=="START"){
+                    $card = 'pas là';
+                }elseif(!$entite){
+                    $card = $list_releves[$ir]['user_card'];
+                }
+                $list_general[] = [
+                    "debut"=>$list_releves[$ir]['heure_sortie'],
+                    "fin"=>$list_releves[$ir]['heure_retour'],
+                    "user"=>$user,
+                    "uid"=>$card
+                ];
+                $ir++;
+            }
+        }
+        if($entite){
+            return view('controller_acces.historique', ["entite" => $entite, "controller" => $controller,"historique"=>$list_general]);
+        }else{
+
+            return view('controller_acces.historique',  ["controller" => $controller,"historique"=>$list_general]);
+        }
+    }
 }

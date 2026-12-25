@@ -133,6 +133,7 @@ Route::middleware(['auth.emailverif'])->group(function () {
         Route::get('/acces/{controller}/users', [ControllerAccesController::class, 'users'])->name('controller-acces.users');
         Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('controller-acces.users.add');
         Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('controller-acces.users.remove');
+        Route::get('/acces/{controller}/historique',[ControllerAccesController::class,"historique"])->name("controller-acces.historique");
     });
 
     Route::prefix('/entite/{entite_uid}/dashboard')->group(function(){
@@ -197,6 +198,7 @@ Route::middleware(['auth.emailverif'])->group(function () {
         Route::post('/acces/{controller}/users', [ControllerAccesController::class, 'addUser'])->name('entite.controller-acces.users.add');
         Route::delete('/acces/{controller}/users/{user_uid}', [ControllerAccesController::class, 'removeUser'])->name('entite.controller-acces.users.remove');
         Route::post("/acces/{controller}/distance",[ControllerAccesController::class, 'call_distance'])->name('entite.controller-acces.distance');
+        Route::get('/acces/{controller}/historique',[ControllerAccesController::class,"historique"])->name("entite.controller-acces.historique");
     });
 
 });

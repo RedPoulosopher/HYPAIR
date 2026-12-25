@@ -64,11 +64,18 @@ class ControllerAccesAPIController extends Controller
         ]);
 
         $badgeuse = $request->attributes->get('controller');
+        $derniereEtat = $badgeuse->dernierEtat;
+        if(!is_null($derniereEtat) && $data["ouverture"]==$derniereEtat->ouverture && $data["key"]==$derniereEtat->is_key_inside && $derniereEtat->online){
+            $derniereEtat->update(['updated_at' => now()]);
+        }else{
+            $badgeuse->relevesEtat()->create([
+                'ouverture' => $data["ouverture"],
+                'is_key_inside' => $data["key"],
+                'online' => true
+            ]);
+        }
 
-        $badgeuse->relevesEtat()->create([
-            'ouverture' => $data["ouverture"],
-            'is_key_inside' => $data["key"]
-        ]);
+
 
         return response()->json(['ok' => true, 'server_time' => now()->toIso8601String()]);
     }

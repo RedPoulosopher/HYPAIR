@@ -40,12 +40,12 @@ class ControllerAcces extends Model
 
     public function releves()
     {
-        return $this->hasMany(Releve::class);
+        return $this->hasMany(Releve::class,'controller_id','uid');
     }
 
     public function demandesDistance()
     {
-        return $this->hasMany(DemandeDistance::class);
+        return $this->hasMany(DemandeDistance::class,'controller_id','uid');
     }
 
     public function users()

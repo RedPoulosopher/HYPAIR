@@ -16,11 +16,17 @@ class ControllerRelevesEtat extends Model
         'controller_id',
         'ouverture',
         'is_key_inside',
+        'online',
+        'created_at',
+        'updated_at'
     ];
 
     protected $casts = [
         'ouverture' => 'boolean',
         'is_key_inside' => 'boolean',
+        'online' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
     public function controller(): BelongsTo

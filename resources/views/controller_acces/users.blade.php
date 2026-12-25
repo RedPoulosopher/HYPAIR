@@ -52,8 +52,10 @@
             <div>
                 @if(isset($entite))
                     <a href="{{ route('entite.controller-acces.index',$entite->uid) }}" class="bouton tertiaire">Retour</a>
+                    <a href="{{ route('entite.controller-acces.historique',[$entite->uid,$controller->id]) }}" class="bouton tertiaire">Historique</a>
                 @else
                     <a href="{{ route('controller-acces.index') }}" class="bouton tertiaire">Retour</a>
+                    <a href="{{ route('controller-acces.historique',$controller->id) }}" class="bouton tertiaire">Historique</a>
                 @endif
             </div>
 

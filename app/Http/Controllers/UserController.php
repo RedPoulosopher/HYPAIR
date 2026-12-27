@@ -7,9 +7,12 @@ use App\Models\FilesRegistre;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use \App\Models\Site;
+use App\Models\User;
 use App\Services\AutorisationGestion;
 use App\Services\FileService;
 use Illuminate\Routing\Controller as RoutingController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class UserController extends RoutingController
 {
@@ -17,6 +20,98 @@ class UserController extends RoutingController
         AutorisationGestion::requireSU();
         return view('admin.index');
     }
+
+    public function impersonation_index(){
+        AutorisationGestion::requireSU();
+        return view('admin.impersonation.index',["users"=>User::all()]);
+    }
+
+    public function impersonation_user(Request $request){
+        AutorisationGestion::requireSU();
+        $user = User::find($request["user_uid"]);
+        if(!$user) abort(404);
+        return view('admin.impersonation.user',["user"=>$user,"campus"=>Site::all()]);
+    }
+
+
+    public function impersonation_user_update(Request $request)
+    {
+        AutorisationGestion::requireSU();
+        $user = User::findOrFail($request->input('user_uid'));
+
+        $validated = $request->validate([
+            'nom' => ['required', 'string', 'max:40'],
+            'prenom' => ['required', 'string', 'max:40'],
+            'prenoms' => ['nullable', 'string', 'max:100'],
+            'pronoms' => ['nullable', 'string', 'max:20'],
+            'date_naissance' => ['nullable', 'date'],
+            'bio' => ['nullable', 'string', 'max:400'],
+
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->uid,'uid'),
+            ],
+
+            'num_tel' => ['nullable', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:255'],
+
+            'uid_carte_etu' => ['nullable', 'string', 'max:255'],
+            'certifier' => ['required', 'boolean'],
+
+            'campus' => ['nullable', 'array'],
+            'campus.*' => ['integer', 'distinct', 'exists:sites,id'],
+        ]);
+
+        DB::transaction(function () use ($request, $user, $validated) {
+
+            // Informations personnelles et compte
+            $user->nom = $validated['nom'];
+            $user->prenom = $validated['prenom'];
+            $user->prenoms = $validated['prenoms'] ?? null;
+            $user->pronoms = $validated['pronoms'] ?? null;
+            $user->date_naissance = $validated['date_naissance'] ?? null;
+            $user->bio = $validated['bio'] ?? null;
+
+            $user->email = $validated['email'];
+            $user->num_tel = $validated['num_tel'] ?? null;
+            $user->address = $validated['address'] ?? null;
+
+            $user->uid_carte_etu = $validated['uid_carte_etu'] ?? null;
+            $user->certifier = $validated['certifier'];
+
+            // Campus
+            $user->sites()->sync($validated['campus'] ?? []);
+
+            $user->save();
+        });
+
+        return redirect()->back()->with('success', 'Les informations de l’utilisateur ont été modifiées.');
+    }
+
+
+
+    public function impersonation_connect(Request $request){
+        AutorisationGestion::requireSU();
+        $user = User::find($request['user_uid']);
+        if($user){
+            Auth::login($user,true);
+            return redirect()->route('home');
+        }else{
+            return back();
+        }
+    }
+
+
+
+
+
+
+
+
+
+
     public function home() {
         if (Auth::check()) {
             $user = Auth::user();

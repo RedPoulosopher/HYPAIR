@@ -81,10 +81,13 @@
                     <input type="tel" name="num_tel" class="input" maxlength="30" autocomplete="tel" value="{{ old('num_tel', $user->num_tel) }}"/>
                 </label>
 
-                <label class="input_groupe">
-                    <p class="titre">Adresse postale</p>
-                    <input type="text" name="address" class="input" maxlength="255" autocomplete="street-address" value="{{ old('address', $user->address) }}"/>
-                </label>
+                <x-form-field
+                    label="Mon adresse :"
+                    name="address"
+                    description="écrie ta résidence et ton numéro de chambre"
+                    autocomplete="street-address"
+                    value="{{ old('address', $user->address) }}"
+                />
             </div>
 
             <div class="groupe card">

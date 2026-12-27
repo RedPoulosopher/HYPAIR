@@ -84,7 +84,7 @@ Route::middleware(['auth.emailverif'])->group(function () {
 
     //==================== users profile ====================
     Route::controller(UserController::class)->group(function () {
-        Route::get('/home', 'home');
+        Route::get('/home', 'home')->name("home");
         Route::get('/editer_carte', 'editer_carte');
         Route::post('/editer_carte', 'maj_carte');
         Route::get('/editer_photo_profil', 'editer_photo_profil');
@@ -114,6 +114,12 @@ Route::middleware(['auth.emailverif'])->group(function () {
     //admin
     Route::prefix('/admin_dashboard')->group(function(){
         Route::get('/',[UserController::class,"index_su"])->name("index_SU");
+
+        Route::get('/impersonation',[UserController::class,"impersonation_index"])->name("impersonation.index");
+        Route::get('/impersonation/{user_uid}',[UserController::class,"impersonation_user"])->name("impersonation.user");
+        Route::post('/impersonation/{user_uid}',[UserController::class,"impersonation_user_update"])->name("impersonation.user.update");;
+        Route::post('/impersonation',[UserController::class,"impersonation_connect"])->name("impersonation.connect");
+
         Route::get('/entites',[EntiteController::class,"index_manager_entites"])->name('index_manager_entites_SU');
         Route::get('/entites/create_new_entite',[EntiteController::class,"create"])->name('create_entite_SU');
         Route::post('/entites/create_new_entite',[EntiteController::class,'store']);

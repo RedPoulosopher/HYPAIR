@@ -66,5 +66,26 @@ class DatabaseSeeder extends Seeder
             'role_uid' => $roleUid,
             'perm' => 0
         ]);
+
+        $users = [
+            ['nom' => 'MARTIN', 'prenom' => 'Lucas', 'email' => 'lucas.martin@gmail.com'],
+            ['nom' => 'DUPONT', 'prenom' => 'Emma', 'email' => 'emma.dupont@gmail.com'],
+            ['nom' => 'BERNARD', 'prenom' => 'Hugo', 'email' => 'hugo.bernard@gmail.com'],
+            ['nom' => 'PETIT', 'prenom' => 'Chloe', 'email' => 'chloe.petit@gmail.com'],
+            ['nom' => 'ROBERT', 'prenom' => 'Thomas', 'email' => 'thomas.robert@gmail.com'],
+            ['nom' => 'RICHARD', 'prenom' => 'Lea', 'email' => 'lea.richard@gmail.com'],
+            ['nom' => 'DURAND', 'prenom' => 'Maxime', 'email' => 'maxime.durand@gmail.com'],
+            ['nom' => 'MOREAU', 'prenom' => 'Julie', 'email' => 'julie.moreau@gmail.com'],
+            ['nom' => 'SIMON', 'prenom' => 'Antoine', 'email' => 'antoine.simon@gmail.com'],
+        ];
+
+        foreach ($users as $user) {
+            User::factory()->create([
+                'nom' => $user['nom'],
+                'prenom' => $user['prenom'],
+                'email' => $user['email'],
+                'password' => Hash::make('1234'),
+            ]);
+        }
     }
 }

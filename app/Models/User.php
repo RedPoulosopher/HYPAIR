@@ -52,6 +52,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'RGPD',
         'password',
         'auth_mode',
+        'id_photo',
+        'profile_picture'
     ];
 
     /**
@@ -117,7 +119,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'uid'
         );
     }
-    
+
     public function idPhoto()
     {
         return $this->belongsTo(

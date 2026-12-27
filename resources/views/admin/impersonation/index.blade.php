@@ -40,7 +40,7 @@ historique
                             @foreach ($users as $user)
                                 <tr>
                                     <td>
-                                        <a href="{{route("impersonation.user",[$user['uid']])}}">{{ $user['nom'] . " " . $user['prenom'] }}</a>
+                                        <a href="{{route("impersonation.user",[$user['uid']])}}"><u>{{ $user['nom'] . " " . $user['prenom'] }}</u></a>
                                     </td>
                                 </tr>
                             @endforeach

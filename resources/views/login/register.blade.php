@@ -47,7 +47,7 @@
                 label="* Date de naissance :"
                 name="date_naissance"
                 type="date"
-                value="{{ old('date_naissance') }}"
+                value="{{ old('date_naissance', $user->date_naissance?->format('Y-m-d')) }}"
                 required
             />
         </div>

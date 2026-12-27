@@ -102,9 +102,12 @@
 
                     <label class="input_groupe">
                         <p class="titre">Date de naissance</p>
-                        <input type="date" name="date_naissance"
+                        <input
+                            type="date"
+                            name="date_naissance"
                             class="input"
-                            value="{{ old('date_naissance', $user->date_naissance) }}">
+                            value="{{ old('date_naissance', $user->date_naissance?->format('Y-m-d')) }}"
+                        >
                     </label>
 
                     <label class="input_groupe" style="flex-grow:1">

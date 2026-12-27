@@ -27,6 +27,7 @@ return new class extends Migration
             $table->boolean('visible_all')->default(true);
             $table->boolean('sub_registrations')->default(false);
             $table->string('tags')->nullable()->default("");
+            $table->string('color_custom')->nullable();
             $table->json('json_data')->default(DB::raw('(JSON_OBJECT())'));
             $table->timestamps();
         });
@@ -42,17 +43,6 @@ return new class extends Migration
             $table->dateTime('archived_at')->nullable();
             $table->string('tags')->nullable()->default("");
             $table->json('json_data')->default(DB::raw('(JSON_OBJECT())'));
-            $table->timestamps();
-        });
-
-        Schema::create('direct_msg', function (Blueprint $table) {
-            $table->uuid('uid')->primary();
-            $table->string('title');
-            $table->text('content');
-            $table->foreignUuid('sender_uid')->nullable()->constrained('users', 'uid')->onDelete('set null');;
-            $table->foreignUuid('sender_entite_uid')->nullable()->constrained('entites', 'uid')->onDelete('set null');
-            $table->foreignUuid('receiver_uid')->nullable()->constrained('users', 'uid')->onDelete('set null');
-            $table->foreignUuid('receiver_entite_uid')->nullable()->constrained('entites', 'uid')->onDelete('set null');
             $table->timestamps();
         });
 
@@ -87,7 +77,6 @@ return new class extends Migration
         Schema::dropIfExists('event_sites');
         Schema::dropIfExists('participants');
         Schema::dropIfExists('com_collabs');
-        Schema::dropIfExists('direct_msg');
         Schema::dropIfExists('posts');
         Schema::dropIfExists('events');
     }

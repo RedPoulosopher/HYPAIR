@@ -49,7 +49,7 @@
 
                     <label class="input_groupe">
                         <p class="titre">Date de naissance</p>
-                        <input type="date" class="input" style="max-width:25ch; opacity:0.5;" disabled value="{{ $user->date_naissance }}"/>
+                        <input type="date" class="input" style="max-width:25ch; opacity:0.5;" disabled value="{{ $user->date_naissance?->format('Y-m-d') }}"/>
                         <p class="description">Cette information ne peut pas être modifiée.</p>
                     </label>
 

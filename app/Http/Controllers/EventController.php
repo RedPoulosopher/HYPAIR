@@ -59,7 +59,8 @@ class EventController extends Controller{
 			'evenements_existants' => $evenements_existants,
 			'sites' => $sites,
 			'my_entite' => $entite,
-			'entites' => $entites
+			'entites' => $entites,
+			'entite' => $entite
 		]);
 	}
 
@@ -123,6 +124,7 @@ class EventController extends Controller{
 			[
 				'title' => 'required|max:128',
 				'description_md' => 'nullable|max:2500',
+                'color_custom' => 'nullable',
 				'lieu' => 'nullable|max:255',
 				'started_at' => 'required|date',
 				'ended_at' => 'required|date|after:started_at',
@@ -140,6 +142,7 @@ class EventController extends Controller{
             "entite_uid" => $entite_uid,
             "title" => $request->title,
             "description" => $request->description_md ? $request->description_md : "",
+            'color_custom' => $request->color_custom,
 			"lieu" => $request->lieu ? $request->lieu : "",
             "published_at" => $request->published_at ? $request->published_at : (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d\TH:i'),
             "started_at" => $request->started_at,
@@ -175,7 +178,8 @@ class EventController extends Controller{
 			'evenements_existants' => $evenements_existants,
 			'sites' => $sites,
 			'my_entite' => $entite,
-			'entites' => $entites
+			'entites' => $entites,
+			'entite' => $entite
 		]);
 
 	}

@@ -215,7 +215,12 @@
             }
 
             function obtenirValeur(evenement, cle, defaut = '') {
-                return evenement?.[cle] ?? defaut;
+                let a = evenement?.[cle] ?? defaut
+                if(a==null){
+                    return defaut;
+                }else{
+                    return a;
+                }
             }
 
             function ajouterEvenementDansJour(jour, evenement) {
@@ -228,7 +233,7 @@
                 const validation = obtenirValeur(evenement, 'validation_status');
                 const estAnnule = validation === 'ANNULE';
                 const estProposition = validation === 'PROPOSITION';
-                const couleur = obtenirValeur(evenement, 'color_1', '#8ecae6');
+                const couleur = obtenirValeur(evenement, 'color_custom', obtenirValeur(evenement, 'color_1', '#8ecae6'));
 
                 const element = document.createElement('div');
                 element.id = `event-${uid}`;

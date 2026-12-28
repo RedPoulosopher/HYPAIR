@@ -45,7 +45,7 @@ return new class extends Migration
             $table->json('json_data')->default(DB::raw('(JSON_OBJECT())'));
             $table->timestamps();
         });
-
+ 
         Schema::create('com_collabs', function (Blueprint $table) {
             $table->uuid('object_uid');
             $table->string('object_type');

@@ -21,6 +21,7 @@ class Event extends Model
         'entite_uid',
         'title',
         'description',
+        'color_custom',
         'banner_uid',
         'published_at',
         'started_at',

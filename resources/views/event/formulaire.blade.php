@@ -104,7 +104,13 @@
                                 <textarea name="description_md" id="description_md" class="input"
                                     rows="12">{{ old('description_md') ?? ($event->description ?? '') }}</textarea>
                         </label>
+
+                        <label class="input_groupe">
+                            <p class="titre">* Couleur :</p>
+                            <input type="color" name="color_custom" class="input" required value="{{old('color_custom') ?? ($event->color_custom ?? ($entite->color_1 ?? ''))}}">
+                        </label>
                     </div>
+
 
                     <div class="groupe card">
                         <label class="input_groupe">

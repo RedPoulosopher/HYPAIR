@@ -165,7 +165,7 @@
 
                         <label class="input_groupe">
                             <p class="titre">* Couleur principale sur thème clair :</p>
-                            <input type="color" name="color_1" class="input" required id="color_1"value="{{old('color_1') ?? $entite->color_1 ?? ''}}">
+                            <input type="color" name="color_1" class="input" required id="color_1" value="{{old('color_1') ?? $entite->color_1 ?? ''}}">
                         </label>
 
                         <label class="input_groupe">

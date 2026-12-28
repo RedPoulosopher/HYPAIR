@@ -15,6 +15,7 @@ use App\Services\FileService;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PostController extends Controller
 {
@@ -46,11 +47,20 @@ class PostController extends Controller
     public function create(Request $request){
         $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 
-        $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-        $oneMonthAgo = date('Y-m-d', strtotime("-1 month", strtotime($now)));
+        $events = Event::select('uid', 'title')->where(function ($query) use ($request) {
+            $query->where('entite_uid', $request['entite_uid'])
+                ->orWhereExists(function ($q) use ($request) {
+                    $q->select(DB::raw(1))
+                        ->from('com_collabs')
+                        ->whereColumn('com_collabs.object_uid', 'events.uid')
+                        ->where('com_collabs.object_type', Event::class)
+                        ->where('com_collabs.entite_uid', $request['entite_uid']);
+                });
+        })
+        ->where("ended_at", ">=", (clone now())->modify('-4 weeks'))
+        ->where("ended_at", "<=", (clone now())->modify('+4 weeks'))
+        ->orderBy("started_at")->get();
 
-        $events = Event::all();//Evenement::where('entite_uid', $request['entite_uid'])
-        //                    ->where('temps_fin', '>', $oneMonthAgo)->get();//On ne montre que les events qui ne sont pas fini ou on terminé il y a moins d'un mois
         $sites = Site::all();
         $entites = Entite::where('uid','!=',$request['entite_uid'])->get();//On récupére toutes les assos sauf celles dont on crée le post
         $my_entite = Entite::find($request['entite_uid']);
@@ -102,14 +112,26 @@ class PostController extends Controller
         return redirect('entite/' . $request['entite_uid'] . '/dashboard/post');
     }
 
-    public function edit($entite_uid, $post_uid)
+    public function edit(Request $request)
     {
+        $entite_uid=$request["entite_uid"];
+        $post_uid=$request["post_uid"];
         $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$entite_uid);
 
-        $now = (new DateTime(null, new DateTimeZone('Europe/Paris')))->format('Y-m-d H:i:s');
-        $oneMonthAgo = date('Y-m-d', strtotime("-1 month", strtotime($now)));
+        $events = Event::select('uid', 'title')->where(function ($query) use ($request) {
+            $query->where('entite_uid', $request['entite_uid'])
+                ->orWhereExists(function ($q) use ($request) {
+                    $q->select(DB::raw(1))
+                        ->from('com_collabs')
+                        ->whereColumn('com_collabs.object_uid', 'events.uid')
+                        ->where('com_collabs.object_type', Event::class)
+                        ->where('com_collabs.entite_uid', $request['entite_uid']);
+                });
+        })
+        ->where("ended_at", ">=", (clone now())->modify('-4 weeks'))
+        ->where("ended_at", "<=", (clone now())->modify('+4 weeks'))
+        ->orderBy("started_at")->get();
 
-        $events = Event::where('entite_uid', $entite_uid)->where('ended_at', '>', $oneMonthAgo)->get();//On ne montre que les events qui ne sont pas fini ou on terminé il y a moins d'un mois
         $sites = Site::all();
         $post = Post::findOrFail($post_uid);
         $entites = Entite::where('uid','!=',$entite_uid)->get();//On récupére toutes les assos sauf celles dont on crée le post

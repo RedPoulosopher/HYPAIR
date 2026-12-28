@@ -11,7 +11,7 @@
         <x-event :event="$event" />
 
         {{-- ACTUALITÉS --}}
-        @if ($event->posts->isNotEmpty())
+        {{--@if ($event->posts->isNotEmpty())
             <section class="event-section">
                 <h2>Actualités de l'évènement</h2>
 
@@ -21,6 +21,6 @@
                     @endforeach
                 </div>
             </section>
-        @endif
+        @endif--}}
     </main>
 @endsection

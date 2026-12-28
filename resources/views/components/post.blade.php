@@ -48,7 +48,7 @@
         @endif
 
         @if ($post->event)
-            <a class="post-event" href="/{{ $post->entite->uid }}/entite/evenement/{{ $post->event->slug }}">
+            <a class="post-event" href="/{{ $post->event->entite->uid }}/entite/evenement/{{ $post->event->uid }}">
                 <i class="fa-solid fa-link"></i>
                 Rattaché à l'évènement « {{ $post->event->title }} »
             </a>

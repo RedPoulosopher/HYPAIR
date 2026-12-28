@@ -48,15 +48,12 @@ class EventController extends Controller{
 	public function create(Request $request){
         $entite = AutorisationGestion::require(Permission::POST_EVENT_MANAGE,$request['entite_uid']);
 
-		$evenements_existants = Event::select('uid', 'title')->where('entite_uid', $request['entite_uid'])->get();
-
-		$sites = Site::all();
+	    $sites = Site::all();
 
 		$entites = Entite::where('uid','!=',$request['entite_uid'])->get();//On récupére toutes les assos sauf celles dont on crée le post
 
 
 		return view('event.formulaire', [
-			'evenements_existants' => $evenements_existants,
 			'sites' => $sites,
 			'my_entite' => $entite,
 			'entites' => $entites,
@@ -168,14 +165,13 @@ class EventController extends Controller{
 		if($event->entite->uid != $entite_uid && !in_array($entite_uid, $event->entite_collab()->pluck("uid"))){
 			abort(403);
 		}
-		$evenements_existants = Event::select('uid', 'title')->where('entite_uid', $entite_uid)->get();
+
 		$sites = Site::all();
 		$entites = Entite::where('uid','!=',$entite_uid)->get();//On récupére toutes les assos sauf celles dont on crée le post
 
 
 		return view('event.formulaire', [
 			'event' => $event,
-			'evenements_existants' => $evenements_existants,
 			'sites' => $sites,
 			'my_entite' => $entite,
 			'entites' => $entites,

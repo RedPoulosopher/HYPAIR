@@ -20,34 +20,42 @@
                 Accès : {{ $controller->name }}
             </h1>
             <?php
+                $dernierEtat = $controller->dernierEtat;
                 $dernierReleve = $controller->dernierReleve;
                 $state = $controller->dernierEtat;
                 $ouverture = $state?->ouverture;
                 $is_key_inside = $state?->is_key_inside;
             ?>
-            @if($ouverture)
+            @if($dernierEtat->online)
+                 @if($ouverture)
+                    <div class="warning rouge">
+                        <span class="fa-solid fa-triangle-exclamation"></span>
+                        Attention : la badgeuse n'est pas au mur.
+                    </div>
+                    @if (!$is_key_inside)
+                        <div class="warning rouge">
+                            <span class="fa-solid fa-triangle-exclamation"></span>
+                            Attention : la clé est actuellement manquante.
+                        </div>
+                    @endif
+                @elseif (!$is_key_inside)
+                    @if (!is_null($controller->dernierReleve) && is_null($controller->dernierReleve?->heure_retour))
+                        <div class="warning jaune">
+                            <span class="fa-solid fa-triangle-exclamation"></span>
+                            Attention : {{ $controller->dernierReleve?->user->nom . " " . $controller->dernierReleve?->user->prenom }} à la clé.
+                        </div>
+                    @else
+                        <div class="warning rouge">
+                            <span class="fa-solid fa-triangle-exclamation"></span>
+                            Attention : la clé est volée.
+                        </div>
+                    @endif
+                @endif
+            @else
                 <div class="warning rouge">
                     <span class="fa-solid fa-triangle-exclamation"></span>
-                    Attention : la badgeuse n'est pas au mur.
+                    Attention : OFFLINE.
                 </div>
-                @if (!$is_key_inside)
-                    <div class="warning rouge">
-                        <span class="fa-solid fa-triangle-exclamation"></span>
-                        Attention : la clé est actuellement manquante.
-                    </div>
-                @endif
-            @elseif (!$is_key_inside)
-                @if (!is_null($controller->dernierReleve) && is_null($controller->dernierReleve?->heure_retour))
-                    <div class="warning jaune">
-                        <span class="fa-solid fa-triangle-exclamation"></span>
-                        Attention : {{ $controller->dernierReleve?->user->nom . " " . $controller->dernierReleve?->user->prenom }} à la clé.
-                    </div>
-                @else
-                    <div class="warning rouge">
-                        <span class="fa-solid fa-triangle-exclamation"></span>
-                        Attention : la clé est volée.
-                    </div>
-                @endif
             @endif
             <div>
                 @if(isset($entite))

@@ -1,0 +1,53 @@
+x-laravel: &laravel
+  build:
+    context: .
+    dockerfile: Dockerfile.prod
+  image: mon-app
+  env_file: .env
+  volumes:
+    - storage:/app/storage
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *laravel
+    command: php artisan migrate --force
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *laravel
+    restart: unless-stopped
+    command: sh -c "php artisan optimize && frankenphp run --config /etc/frankenphp/Caddyfile"
+    ports: ["80:80", "443:443"]
+    volumes:
+      - storage:/app/storage
+      - caddy_data:/data
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  scheduler:
+    <<: *laravel
+    restart: unless-stopped
+    command: sh -c "php artisan config:cache && php artisan schedule:work"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  db_data:
+  storage:
+  caddy_data:

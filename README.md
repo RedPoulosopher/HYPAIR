@@ -29,7 +29,7 @@ Pour faire fonctionner le site sur votre propre ordinateur, il vous faut au pré
 - PHP (version 8.1 au minimum)
 - Composer
 - NodeJS
-- Une base de données MySQL
+- Une base de données MariaDB (ou MySQL)
 - Git
 - Un serveur web (Apache ou Nginx)
 
@@ -166,23 +166,69 @@ Finalement, pour lancer le **scheduler** qui s'occupe d'envoyer les notification
 php artisan schedule:work
 ```
 
-> Sur le serveur, il faudra utiliser `cron` : voir la [documentation](https://laravel.com/docs/9.x/scheduling#running-the-scheduler)
+> Sur le serveur avec Docker, le service `scheduler` s'en charge (voir la section Production).
 
-# Comment mettre à jour la version en production ?
-- Si ce n'est pas déjà fait, changer le numéro de version des liens vers les fichiers CSS dans les layouts
-- Se connecter en SSH au serveur HackLab chez OVH
-- Se rendre dans le repository : `cd ../home/services/hypair/src`
-- Se connecter au terminal du container : `docker exec -it hypair_laravel sh`
-- Faire un `php artisan down` pour afficher une page de maintenance aux utilisateurs
-- Faire un pull de git : `git pull`
-- Si ce n'est pas déjà le cas, copier le sha-1 correspondant au dernier commit sur GitLab, puis entrer la commande : `git checkout <sha>`
-- Taper `composer install`
-- Taper `npm install` puis `npm run prod`
-- N'oubliez pas de faire un `php artisan up` pour enlever la page de maintenance
+# Production avec Docker et MariaDB
 
-Il n'y a plus qu'à prier et vérifier que tout fonctionne bien en se rendant sur le site ;)
+> ⚠️ Cette configuration est **nouvelle et à tester** (sur le site de dev d'abord). Avant de remplacer le container actuel `hypair_laravel`, sauvegardez la base et les fichiers de `storage`, puis importez-les dans les nouveaux volumes, qui sont vides au départ.
 
-*Remarque* : il faut parfois recharger la page complètement en vidant le cache, avec `Ctrl + F5`.
+Fichiers utilisés : `Dockerfile.prod`, `compose.prod.yaml` et `.dockerignore`, à la racine du projet.
+
+## Services
+
+| Service | Rôle |
+|---|---|
+| `db` | Base MariaDB |
+| `migrate` | `php artisan migrate --force`, à chaque déploiement |
+| `app` | Serveur web (FrankenPHP) |
+| `scheduler` | `php artisan schedule:work` (remplace le `cron`) |
+
+Les fichiers front sont compilés par `npm run prod` pendant la construction de l'image.
+
+## Première installation
+
+1. Créez le `.env` sur le serveur, avec au minimum :
+
+```ini
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=
+APP_URL=https://hypair.imt-ne.fr
+SERVER_NAME=hypair.imt-ne.fr
+DB_CONNECTION=mysql
+DB_HOST=db
+DB_PORT=3306
+DB_DATABASE=HypAIR
+DB_USERNAME=hypair
+DB_PASSWORD=mot_de_passe_long
+NOTIFICATIONS_ENABLED=true
+CACHE_DRIVER=database
+FCM_VAPID_PUBLIC_KEY=
+FCM_VAPID_PRIVATE_KEY=
+```
+
+`DB_CONNECTION=mysql` est normal : Laravel 9 utilise ce pilote pour MariaDB.
+
+2. Reprenez l'`APP_KEY` de la production actuelle. Pour une installation neuve seulement, générez-en une :
+
+```bash
+docker compose -f compose.prod.yaml run --rm --build --no-deps app php artisan key:generate --show
+```
+
+3. Placez `firebase_credentials.json` et `firebase_config.js` (application `hypair-imt`) dans `resources/notifications`.
+
+Si un reverse proxy occupe déjà les ports 80 et 443 du serveur, mettez `SERVER_NAME=:80`, remplacez les ports de `app` par `"8080:80"` et faites pointer le proxy vers ce port.
+
+## Mettre à jour la production
+
+- Changer le numéro de version des liens CSS dans les layouts, si nécessaire
+- Sauvegarder la base de données
+- Se connecter en SSH au serveur, puis `cd ../home/services/hypair/src`
+- `git pull` (ou `git checkout <sha>`)
+- `docker compose -f compose.prod.yaml up -d --build`
+- Vérifier le site et les journaux : `docker compose -f compose.prod.yaml logs -f app`
+
+> **Ne jamais lancer `migrate:fresh` en production** : la commande efface toute la base.
 
 ## Reset des campus & promotions
 

@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('uid')->primary();
             $table->string('name');
             $table->string('type');
+            $table->string('code');
             $table->integer('level')->default(0);
             $table->foreignUuid('create_by')->nullable()->constrained('entites', 'uid')->onDelete('set null');
             $table->timestamps();
@@ -23,14 +24,6 @@ return new class extends Migration
         Schema::create('group_user', function (Blueprint $table) {
             $table->foreignUuid('group_uid')->constrained('groups', 'uid')->onDelete('cascade');
             $table->foreignUuid('user_uid')->constrained('users', 'uid')->onDelete('cascade');
-        });
-
-        Schema::create('com_conditions', function (Blueprint $table) {
-            $table->uuid('object_id');
-            $table->string('object_type');
-            $table->uuid('condition_id');
-            $table->string('condition_type');
-            $table->boolean('notify')->default(false);
         });
     }
 
